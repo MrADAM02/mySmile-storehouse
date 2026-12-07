@@ -10,6 +10,7 @@ import type {
   TopItemRow,
 } from '~/types'
 import { batchDtos, itemDtos, round2, toEquipmentUnitDto, totalStockValue } from '~/mocks/ledger'
+import { byCategory, byItem, byMonth, consumedQty, consumptionMovements, totalCost } from '~/mocks/consumption'
 import { addDays, startOfDay } from '~/utils/dates'
 import { notImplemented, readDb, requireRole, simulate } from './_client'
 
@@ -72,8 +73,29 @@ export const reportsService = {
   async getWasteValue(_range: DateRange): Promise<number> {
     return notImplemented()
   },
-  /** GET /api/me/consumption — Phase 3. */
-  async getMyConsumption(_range: DateRange): Promise<MyConsumption> {
-    return notImplemented()
+  /** GET /api/me/consumption?from=&to= — the signed-in dentist's own usage (issues − returns). */
+  getMyConsumption(range: DateRange): Promise<MyConsumption> {
+    return simulate(() => {
+      const user = requireRole('dentist')
+      const db = readDb()
+      const mine = consumptionMovements(db, range, user.id)
+      const dentists = db.users.filter(u => u.role === 'dentist' && u.isActive)
+      const from = new Date(range.from).getTime()
+      const to = new Date(range.to).getTime()
+      return {
+        range,
+        totalCost: totalCost(mine),
+        totalQuantity: mine.reduce((s, m) => s + consumedQty(m), 0),
+        requestCount: db.issueRequests.filter((r) => {
+          const t = new Date(r.requestedAt).getTime()
+          return r.dentistId === user.id && t >= from && t <= to
+        }).length,
+        clinicAverageCost: dentists.length ? round2(totalCost(consumptionMovements(db, range)) / dentists.length) : 0,
+        byMonth: byMonth(mine, range),
+        byCategory: byCategory(db, mine),
+        topItems: byItem(mine).slice(0, 8),
+        recent: mine.slice(-15).reverse(),
+      }
+    })
   },
 }

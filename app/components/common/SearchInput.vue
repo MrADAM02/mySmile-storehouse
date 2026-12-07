@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Debounced search box. */
 const model = defineModel<string>({ default: '' })
-const props = withDefaults(defineProps<{ placeholder?: string, delay?: number }>(), { delay: 250 })
+const props = withDefaults(defineProps<{ placeholder?: string, delay?: number, size?: 'sm' | 'md' | 'lg' | 'xl', wide?: boolean }>(), { delay: 250, size: 'md', wide: false })
 const { t } = useI18n()
 
 const local = ref(model.value)
@@ -21,7 +21,8 @@ onBeforeUnmount(() => clearTimeout(timer))
     v-model="local"
     icon="i-lucide-search"
     :placeholder="props.placeholder ?? t('common.searchPlaceholder')"
-    class="w-full sm:w-72"
+    :size="props.size"
+    :class="props.wide ? 'w-full' : 'w-full sm:w-72'"
     :ui="{ trailing: 'pe-1' }"
   >
     <template v-if="local" #trailing>

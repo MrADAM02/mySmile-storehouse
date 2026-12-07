@@ -33,6 +33,12 @@ export interface EquipmentCheckout {
   note: string
 }
 
+/** Checkout list row: the loan plus the unit it is for, so lists need no extra lookups. */
+export interface EquipmentCheckoutDto extends EquipmentCheckout {
+  itemId: Id
+  assetTag: string
+}
+
 export interface EquipmentQuery {
   search?: string
   status?: EquipmentStatus

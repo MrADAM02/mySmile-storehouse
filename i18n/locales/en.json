@@ -236,7 +236,9 @@
     "nothingToWriteOff": "This lot has no stock left to write off",
     "equipmentUnavailable": "This unit is not available",
     "dueInPast": "The due time must be in the future",
-    "checkInFirst": "Check the unit in first"
+    "checkInFirst": "Check the unit in first",
+    "emptyRequest": "Add at least one item to the request",
+    "cannotCancel": "Only pending requests can be cancelled"
   },
   "items": {
     "pick": "Choose an item",
@@ -433,5 +435,91 @@
     "expiredLotsDesc": "Write them off so they cannot be issued.",
     "noExpired": "No expired stock — well done",
     "recent": "Recent adjustments & write-offs"
+  },
+  "newRequest": {
+    "searchPlaceholder": "Search items — name, SKU or barcode",
+    "frequent": "You often request",
+    "add": "Add",
+    "noResultsDesc": "Try another name or category.",
+    "availability": {
+      "ok": "In stock",
+      "low": "Limited stock",
+      "out": "Out of stock"
+    },
+    "yourRequest": "Your request",
+    "summary": "{lines} items · {units} units",
+    "review": "{lines} items · {units} units — review & send",
+    "emptyCart": "Nothing added yet",
+    "emptyCartDesc": "Tap “Add” next to an item.",
+    "onlyAvailable": "Only {n} in stock — you may receive less",
+    "outOfStockNote": "Out of stock — the storekeeper will advise",
+    "notePlaceholder": "Optional — e.g. needed for a 10:00 surgery",
+    "clear": "Clear",
+    "send": "Send request",
+    "sent": "Request {number} sent",
+    "sentDesc": "The storehouse has been notified.",
+    "loadedFrom": "Items from {number} added — adjust and send"
+  },
+  "myRequests": {
+    "tabs": {
+      "open": "Open",
+      "all": "All"
+    },
+    "none": "No requests yet",
+    "noOpen": "No open requests",
+    "noneDesc": "Request materials from the storehouse in a few taps.",
+    "readyHint": "Ready — collect it from the storehouse",
+    "yourNote": "Your note",
+    "partialNote": "Some items were issued below the requested quantity (limited stock).",
+    "cancel": "Cancel request",
+    "cancelTitle": "Cancel {number}?",
+    "cancelDesc": "The storehouse will no longer prepare it.",
+    "cancelled": "{number} cancelled",
+    "again": "Request again",
+    "steps": {
+      "submitted": "Submitted",
+      "waiting": "Waiting for the storehouse",
+      "waitingDesc": "The storekeeper will review it shortly.",
+      "approved": "Approved",
+      "issued": "Issued",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled by you"
+    }
+  },
+  "myEquipment": {
+    "holding": "With you now",
+    "none": "You are not holding any equipment",
+    "noneDesc": "Equipment checked out to you by the storehouse appears here.",
+    "overdueTitle": "{n} overdue — please return it",
+    "overdueDesc": "Other dentists may be waiting for it. Hand it to the storehouse as soon as you can.",
+    "loanUsed": "Loan period used",
+    "returnHint": "To return equipment, hand it to the storekeeper — they will check it in.",
+    "history": "Previous check-outs",
+    "onTime": "On time"
+  },
+  "consumption": {
+    "presets": {
+      "month": "This month",
+      "3m": "3 months",
+      "6m": "6 months"
+    },
+    "totalCost": "Materials used (cost)",
+    "aboveAverage": "{pct} above the clinic average",
+    "belowAverage": "{pct} below the clinic average",
+    "units": "Units used",
+    "requests": "Requests",
+    "byMonth": "Cost by month",
+    "byMonthDesc": "Issued minus returned, at cost",
+    "showTable": "Table",
+    "showChart": "Chart",
+    "month": "Month",
+    "cost": "Cost",
+    "monthToDate": "month to date",
+    "byCategory": "By category",
+    "topItems": "Top items",
+    "noData": "Nothing used in this period",
+    "recent": "Recent activity",
+    "received": "Received {n}",
+    "returned": "Returned {n}"
   }
 }

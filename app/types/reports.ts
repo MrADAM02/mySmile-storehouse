@@ -1,5 +1,5 @@
 import type { ItemListDto } from './catalog'
-import type { Id, Money } from './common'
+import type { DateRange, Id, Money } from './common'
 import type { EquipmentUnitDto } from './equipment'
 import type { BatchDto, StockMovement } from './stock'
 
@@ -41,11 +41,19 @@ export interface ComparisonQuery {
 }
 
 export interface MyConsumption {
+  range: DateRange
+  /** Net of returns, at the cost recorded on each movement. */
   totalCost: Money
   totalQuantity: number
+  /** Requests submitted in the range (any status). */
+  requestCount: number
+  /** Average cost per active dentist over the same range — context, not a target. */
+  clinicAverageCost: Money
   byMonth: MonthlyPoint[]
   byCategory: CategoryConsumptionRow[]
   topItems: TopItemRow[]
+  /** Latest issues/returns for this dentist in the range, newest first. */
+  recent: StockMovement[]
 }
 
 export interface DashboardSummary {

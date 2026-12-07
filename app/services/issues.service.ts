@@ -10,8 +10,9 @@ import type {
   StockMovement,
 } from '~/types'
 import { allocateFefo, batchDtos, sumByItem } from '~/mocks/ledger'
+import { MAX_REQUEST_QTY } from '~/utils/constants'
 import { buildIssueMovements, findItem, totalOf, validateAllocations, type AllocationLine } from '~/mocks/rules'
-import { ApiError, currentUser, matchesSearch, newId, notFound, notImplemented, nowIso, readDb, requireRole, simulate, writeDb } from './_client'
+import { ApiError, currentUser, matchesSearch, newId, notFound, nowIso, readDb, requireRole, simulate, writeDb } from './_client'
 
 export const issuesService = {
   /** GET /api/issue-requests?status=&dentistId=&search= — dentists only ever see their own. Newest first. */
@@ -60,13 +61,56 @@ export const issuesService = {
     })
   },
 
-  /** POST /api/issue-requests — Phase 3. */
-  async createIssueRequest(_cmd: CreateIssueRequestCommand): Promise<IssueRequest> {
-    return notImplemented()
+  /** POST /api/issue-requests — a dentist asks the storehouse for consumables. */
+  createIssueRequest(cmd: CreateIssueRequestCommand): Promise<IssueRequest> {
+    return simulate(() => {
+      const user = requireRole('dentist')
+      const db = readDb()
+      // Same item twice → one line with the summed quantity.
+      const byItem = new Map<Id, number>()
+      for (const l of cmd.lines) {
+        if (!Number.isInteger(l.requestedQty) || l.requestedQty <= 0 || l.requestedQty > MAX_REQUEST_QTY) throw new ApiError(400, 'errors.invalidQuantity')
+        const item = findItem(db, l.itemId)
+        if (item.type !== 'consumable' || !item.isActive) throw new ApiError(400, 'errors.notConsumable')
+        byItem.set(item.id, (byItem.get(item.id) ?? 0) + l.requestedQty)
+      }
+      if (byItem.size === 0) throw new ApiError(400, 'errors.emptyRequest')
+
+      const now = new Date()
+      const year = now.getFullYear()
+      const seq = Math.max(0, ...db.issueRequests.map(r => Number(r.number.split('-')[2]) || 0)) + 1
+      const request: IssueRequest = {
+        id: newId(),
+        number: `REQ-${year}-${String(seq).padStart(4, '0')}`,
+        dentistId: user.id,
+        status: 'pending',
+        lines: [...byItem].map(([itemId, requestedQty]) => ({ id: newId(), itemId, requestedQty, issuedQty: 0, allocations: [] })),
+        note: cmd.note.trim(),
+        requestedAt: now.toISOString(),
+        handledBy: null,
+        handledAt: null,
+        rejectionReason: null,
+      }
+      writeDb(d => d.issueRequests.push(request))
+      return request
+    })
   },
-  /** POST /api/issue-requests/{id}/cancel — Phase 3. */
-  async cancelIssueRequest(_id: Id): Promise<IssueRequest> {
-    return notImplemented()
+
+  /** POST /api/issue-requests/{id}/cancel — the dentist withdraws a request while it is still pending. */
+  cancelIssueRequest(id: Id): Promise<IssueRequest> {
+    return simulate(() => {
+      const user = requireRole('dentist')
+      const req = findRequest(id)
+      if (req.dentistId !== user.id) throw notFound('issueRequest')
+      if (req.status !== 'pending') throw new ApiError(409, 'errors.cannotCancel')
+      writeDb((db) => {
+        const r = db.issueRequests.find(x => x.id === id)!
+        r.status = 'cancelled'
+        r.handledBy = user.id
+        r.handledAt = nowIso()
+      })
+      return findRequest(id)
+    })
   },
   /** POST /api/issue-requests/{id}/approve — reserve: the dentist sees it is ready for pick-up. */
   approveIssueRequest(id: Id): Promise<IssueRequest> {

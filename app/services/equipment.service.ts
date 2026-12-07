@@ -3,6 +3,7 @@ import type {
   CheckOutCommand,
   CheckoutQuery,
   EquipmentCheckout,
+  EquipmentCheckoutDto,
   EquipmentQuery,
   EquipmentStatus,
   EquipmentUnitDto,
@@ -46,16 +47,19 @@ export const equipmentService = {
   },
 
   /** GET /api/equipment/checkouts?equipmentUnitId=&dentistId=&openOnly= — newest first. */
-  getCheckouts(query: CheckoutQuery = {}): Promise<EquipmentCheckout[]> {
+  getCheckouts(query: CheckoutQuery = {}): Promise<EquipmentCheckoutDto[]> {
     return simulate(() => {
       const user = currentUser()
+      const db = readDb()
       const dentistId = user.role === 'dentist' ? user.id : query.dentistId
-      return readDb().equipmentCheckouts
+      const units = new Map(db.equipmentUnits.map(u => [u.id, u]))
+      return db.equipmentCheckouts
         .filter(c => !query.equipmentUnitId || c.equipmentUnitId === query.equipmentUnitId)
         .filter(c => !dentistId || c.dentistId === dentistId)
         .filter(c => !query.openOnly || !c.returnedAt)
         .slice()
         .sort((a, b) => b.checkedOutAt.localeCompare(a.checkedOutAt))
+        .map(c => ({ ...c, itemId: units.get(c.equipmentUnitId)?.itemId ?? '', assetTag: units.get(c.equipmentUnitId)?.assetTag ?? '' }))
     })
   },
 
