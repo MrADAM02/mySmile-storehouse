@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /**
- * Directional icon that mirrors in RTL. Pass the LTR icon name (e.g. "i-lucide-chevron-right" = "forward").
+ * Chevron that points "forward"/"back" correctly in RTL: pass the LTR name (e.g. "i-lucide-chevron-right").
+ * Arrows (arrow-left/right, log-out, undo…) are mirrored globally in main.css instead — don't use them here.
  */
 const props = defineProps<{ name: string }>()
 const { isRtl } = useAppLocale()
-const swaps: Record<string, string> = { right: 'left', left: 'right' }
-const resolved = computed(() =>
-  isRtl.value ? props.name.replace(/-(right|left)(?=$|-)/, (_m, d: string) => `-${swaps[d]}`) : props.name)
+const resolved = computed(() => {
+  if (!isRtl.value) return props.name
+  return props.name.replace(/chevron-(right|left)/, (_m, d: string) => `chevron-${d === 'right' ? 'left' : 'right'}`)
+})
 </script>
 
 <template>

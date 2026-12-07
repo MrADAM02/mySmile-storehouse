@@ -1,9 +1,23 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 
+/** Key of the pending-requests count; refresh it after handling a request. */
+export const PENDING_REQUESTS_KEY = 'nav:pending-requests'
+
 /** Sidebar / bottom-nav entries for the signed-in role. Groups are rendered with separators. */
 export function useNavigation() {
   const { t } = useI18n()
   const session = useSessionStore()
+  const fmt = useFormat()
+
+  // Queue size shown as a badge on "Issue requests" for staff.
+  const { data: pending } = useAsyncData(
+    PENDING_REQUESTS_KEY,
+    async () => (session.role === 'storekeeper' || session.role === 'owner'
+      ? (await issuesService.getIssueRequests({ status: 'pending' })).length
+      : 0),
+    { watch: [() => session.role], default: () => 0 },
+  )
+  const requestsBadge = computed(() => (pending.value > 0 ? { label: fmt.number(pending.value), color: 'warning' as const, variant: 'subtle' as const } : undefined))
 
   const groups = computed<NavigationMenuItem[][]>(() => {
     switch (session.role) {
@@ -11,7 +25,7 @@ export function useNavigation() {
         return [
           [
             { label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/dashboard' },
-            { label: t('nav.requests'), icon: 'i-lucide-inbox', to: '/requests' },
+            { label: t('nav.requests'), icon: 'i-lucide-inbox', to: '/requests', badge: requestsBadge.value },
             { label: t('nav.directIssue'), icon: 'i-lucide-hand-helping', to: '/issue' },
             { label: t('nav.items'), icon: 'i-lucide-package', to: '/items' },
             { label: t('nav.equipment'), icon: 'i-lucide-stethoscope', to: '/equipment' },
@@ -34,7 +48,7 @@ export function useNavigation() {
           ],
           [
             { label: t('nav.items'), icon: 'i-lucide-package', to: '/items' },
-            { label: t('nav.requests'), icon: 'i-lucide-inbox', to: '/requests' },
+            { label: t('nav.requests'), icon: 'i-lucide-inbox', to: '/requests', badge: requestsBadge.value },
             { label: t('nav.equipment'), icon: 'i-lucide-stethoscope', to: '/equipment' },
             { label: t('nav.purchaseOrders'), icon: 'i-lucide-shopping-cart', to: '/purchase-orders' },
             { label: t('nav.suppliers'), icon: 'i-lucide-truck', to: '/suppliers' },

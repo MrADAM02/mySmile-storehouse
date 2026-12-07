@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Standard page shell: navbar (title, actions, language, theme, user) + scrollable body. */
-const props = withDefaults(defineProps<{ title: string, id?: string, readOnly?: boolean }>(), { id: 'main' })
+const props = withDefaults(defineProps<{ title: string, id?: string, readOnly?: boolean, back?: string }>(), { id: 'main' })
 const { t } = useI18n()
 const session = useSessionStore()
 const isDentist = computed(() => session.role === 'dentist')
@@ -13,7 +13,8 @@ useHead({ title: () => props.title })
       <UDashboardNavbar :title="props.title" :toggle="!isDentist">
         <template #leading>
           <UDashboardSidebarCollapse v-if="!isDentist" class="hidden lg:inline-flex" />
-          <AppLogo v-else collapsed class="lg:hidden" />
+          <AppLogo v-else-if="!props.back" collapsed class="lg:hidden" />
+          <UButton v-if="props.back" :to="props.back" color="neutral" variant="ghost" icon="i-lucide-arrow-left" :aria-label="t('common.back')" />
         </template>
         <template #trailing>
           <UBadge v-if="props.readOnly" color="neutral" variant="subtle" icon="i-lucide-eye" :label="t('common.readOnly')" class="hidden sm:inline-flex" />

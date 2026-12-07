@@ -3,7 +3,6 @@
  */
 import type {
   Batch,
-  BatchAllocation,
   BatchDto,
   EquipmentCheckout,
   EquipmentUnit,
@@ -18,6 +17,8 @@ import type {
 } from '~/types'
 import type { DbState } from './db.store'
 import { daysBetween, parseIsoDay } from '~/utils/dates'
+
+export { allocateFefo } from '~/utils/fefo'
 
 export function sumByItem(movements: readonly StockMovement[]): Map<Id, number> {
   const m = new Map<Id, number>()
@@ -68,29 +69,6 @@ export function batchDtos(db: DbState, now: Date, itemId?: Id): BatchDto[] {
   return db.batches
     .filter(b => !itemId || b.itemId === itemId)
     .map(b => toBatchDto(b, balances.get(b.id) ?? 0, now))
-}
-
-/**
- * First-expiry-first-out allocation. Expired and empty batches are skipped.
- * Returns the suggested allocations and any shortfall (qty that could not be covered).
- */
-export function allocateFefo(batches: readonly BatchDto[], quantity: number): { allocations: BatchAllocation[], shortfall: number } {
-  const usable = batches
-    .filter(b => b.onHand > 0 && b.expiryStatus !== 'expired')
-    .sort((a, b) => {
-      const ea = a.expiryDate ?? '9999-12-31'
-      const eb = b.expiryDate ?? '9999-12-31'
-      return ea === eb ? a.receivedDate.localeCompare(b.receivedDate) : ea.localeCompare(eb)
-    })
-  const allocations: BatchAllocation[] = []
-  let remaining = quantity
-  for (const b of usable) {
-    if (remaining <= 0) break
-    const take = Math.min(b.onHand, remaining)
-    allocations.push({ batchId: b.id, quantity: take })
-    remaining -= take
-  }
-  return { allocations, shortfall: Math.max(0, remaining) }
 }
 
 /** Usable (non-expired) stock of an item — what can actually be issued. */

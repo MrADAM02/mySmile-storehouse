@@ -51,9 +51,18 @@ export interface MovementQuery {
   itemId?: Id
   types?: MovementType[]
   userId?: Id
+  /** e.g. an issue request id — returns its issue + return movements. */
+  referenceId?: Id
 }
 
 /** Reason `expired` → movement type 'expired', `damaged` → 'damaged', anything else → 'adjustment'. */
+/** GET /api/stock/batches filters. */
+export interface BatchQuery {
+  expiryStatus?: ExpiryStatus[]
+  /** Only lots that still hold stock. */
+  withStock?: boolean
+}
+
 export interface CreateAdjustmentCommand {
   itemId: Id
   batchId: Id | null

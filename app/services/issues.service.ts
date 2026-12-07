@@ -10,7 +10,8 @@ import type {
   StockMovement,
 } from '~/types'
 import { allocateFefo, batchDtos, sumByItem } from '~/mocks/ledger'
-import { currentUser, matchesSearch, notFound, notImplemented, readDb, requireRole, simulate } from './_client'
+import { buildIssueMovements, findItem, totalOf, validateAllocations, type AllocationLine } from '~/mocks/rules'
+import { ApiError, currentUser, matchesSearch, newId, notFound, notImplemented, nowIso, readDb, requireRole, simulate, writeDb } from './_client'
 
 export const issuesService = {
   /** GET /api/issue-requests?status=&dentistId=&search= — dentists only ever see their own. Newest first. */
@@ -67,24 +68,141 @@ export const issuesService = {
   async cancelIssueRequest(_id: Id): Promise<IssueRequest> {
     return notImplemented()
   },
-  /** POST /api/issue-requests/{id}/approve — Phase 2. */
-  async approveIssueRequest(_id: Id): Promise<IssueRequest> {
-    return notImplemented()
+  /** POST /api/issue-requests/{id}/approve — reserve: the dentist sees it is ready for pick-up. */
+  approveIssueRequest(id: Id): Promise<IssueRequest> {
+    return simulate(() => {
+      const user = requireRole('storekeeper')
+      const req = findRequest(id)
+      if (req.status !== 'pending') throw new ApiError(409, 'errors.invalidState')
+      writeDb((db) => {
+        const r = db.issueRequests.find(x => x.id === id)!
+        r.status = 'approved'
+        r.handledBy = user.id
+        r.handledAt = nowIso()
+      })
+      return findRequest(id)
+    })
   },
-  /** POST /api/issue-requests/{id}/issue — Phase 2. */
-  async issueIssueRequest(_id: Id, _cmd: IssueCommand): Promise<IssueRequest> {
-    return notImplemented()
+
+  /** POST /api/issue-requests/{id}/issue — writes issue movements; issued ≤ requested per line. */
+  issueIssueRequest(id: Id, cmd: IssueCommand): Promise<IssueRequest> {
+    return simulate(() => {
+      const user = requireRole('storekeeper')
+      const req = findRequest(id)
+      if (req.status !== 'pending' && req.status !== 'approved') throw new ApiError(409, 'errors.invalidState')
+
+      const db = readDb()
+      const now = new Date()
+      const lines: AllocationLine[] = cmd.lines.map((l) => {
+        const line = req.lines.find(x => x.id === l.lineId)
+        if (!line) throw notFound('issueRequestLine')
+        const allocations = l.allocations.filter(a => a.quantity > 0)
+        if (totalOf(allocations) > line.requestedQty) throw new ApiError(400, 'errors.moreThanRequested')
+        return { itemId: line.itemId, allocations }
+      })
+      if (lines.every(l => totalOf(l.allocations) === 0)) throw new ApiError(400, 'errors.nothingToIssue')
+      validateAllocations(db, lines, now)
+
+      const createdAt = now.toISOString()
+      const movements = buildIssueMovements(db, lines, {
+        userId: user.id, dentistId: req.dentistId, referenceType: 'issue_request', referenceId: req.id, createdAt, newId,
+      })
+      writeDb((d) => {
+        d.movements.push(...movements)
+        const r = d.issueRequests.find(x => x.id === id)!
+        for (const l of cmd.lines) {
+          const line = r.lines.find(x => x.id === l.lineId)!
+          line.allocations = l.allocations.filter(a => a.quantity > 0)
+          line.issuedQty = totalOf(line.allocations)
+        }
+        r.status = 'issued'
+        r.handledBy = user.id
+        r.handledAt = createdAt
+      })
+      return findRequest(id)
+    })
   },
-  /** POST /api/issue-requests/{id}/reject — Phase 2. */
-  async rejectIssueRequest(_id: Id, _reason: string): Promise<IssueRequest> {
-    return notImplemented()
+
+  /** POST /api/issue-requests/{id}/reject */
+  rejectIssueRequest(id: Id, reason: string): Promise<IssueRequest> {
+    return simulate(() => {
+      const user = requireRole('storekeeper')
+      const req = findRequest(id)
+      if (req.status !== 'pending' && req.status !== 'approved') throw new ApiError(409, 'errors.invalidState')
+      if (!reason.trim()) throw new ApiError(400, 'errors.reasonRequired')
+      writeDb((db) => {
+        const r = db.issueRequests.find(x => x.id === id)!
+        r.status = 'rejected'
+        r.rejectionReason = reason.trim()
+        r.handledBy = user.id
+        r.handledAt = nowIso()
+      })
+      return findRequest(id)
+    })
   },
-  /** POST /api/issues/direct — Phase 2. */
-  async directIssue(_cmd: DirectIssueCommand): Promise<StockMovement[]> {
-    return notImplemented()
+
+  /** POST /api/issues/direct — storekeeper issues at the counter without a prior request. */
+  directIssue(cmd: DirectIssueCommand): Promise<StockMovement[]> {
+    return simulate(() => {
+      const user = requireRole('storekeeper')
+      const db = readDb()
+      const dentist = db.users.find(u => u.id === cmd.dentistId && u.role === 'dentist')
+      if (!dentist) throw notFound('dentist')
+      const lines = cmd.lines.map(l => ({ itemId: l.itemId, allocations: l.allocations.filter(a => a.quantity > 0) }))
+      if (lines.every(l => totalOf(l.allocations) === 0)) throw new ApiError(400, 'errors.nothingToIssue')
+      validateAllocations(db, lines, new Date())
+      const movements = buildIssueMovements(db, lines, {
+        userId: user.id, dentistId: dentist.id, referenceType: 'direct_issue', referenceId: newId(), note: cmd.note.trim(), createdAt: nowIso(), newId,
+      })
+      writeDb(d => d.movements.push(...movements))
+      return movements
+    })
   },
-  /** POST /api/issues/returns — Phase 2. */
-  async recordReturn(_cmd: ReturnCommand): Promise<StockMovement> {
-    return notImplemented()
+
+  /** POST /api/issues/returns — unused stock comes back to the shelf (+ return movement). */
+  recordReturn(cmd: ReturnCommand): Promise<StockMovement> {
+    return simulate(() => {
+      const user = requireRole('storekeeper')
+      const db = readDb()
+      const item = findItem(db, cmd.itemId)
+      if (!Number.isInteger(cmd.quantity) || cmd.quantity <= 0) throw new ApiError(400, 'errors.invalidQuantity')
+      if (item.trackBatch && !cmd.batchId) throw new ApiError(400, 'errors.batchRequired')
+      const batch = cmd.batchId ? db.batches.find(b => b.id === cmd.batchId && b.itemId === item.id) : undefined
+      if (cmd.batchId && !batch) throw notFound('batch')
+
+      if (cmd.issueRequestId) {
+        const req = db.issueRequests.find(r => r.id === cmd.issueRequestId)
+        if (!req || req.dentistId !== cmd.dentistId || req.status !== 'issued') throw new ApiError(409, 'errors.invalidState')
+        const issued = req.lines.filter(l => l.itemId === item.id).reduce((s, l) => s + l.issuedQty, 0)
+        const returned = db.movements
+          .filter(m => m.type === 'return' && m.referenceId === req.id && m.itemId === item.id)
+          .reduce((s, m) => s + m.quantity, 0)
+        if (returned + cmd.quantity > issued) throw new ApiError(400, 'errors.returnExceedsIssued')
+      }
+
+      const movement: StockMovement = {
+        id: newId(),
+        itemId: item.id,
+        batchId: batch?.id ?? null,
+        type: 'return',
+        quantity: cmd.quantity,
+        unitCost: batch?.costPerUnit ?? item.unitCost,
+        userId: user.id,
+        dentistId: cmd.dentistId,
+        referenceType: cmd.issueRequestId ? 'issue_request' : null,
+        referenceId: cmd.issueRequestId ?? null,
+        reasonCode: null,
+        note: cmd.note.trim(),
+        createdAt: nowIso(),
+      }
+      writeDb(d => d.movements.push(movement))
+      return movement
+    })
   },
+}
+
+function findRequest(id: Id): IssueRequest {
+  const req = readDb().issueRequests.find(r => r.id === id)
+  if (!req) throw notFound('issueRequest')
+  return req
 }
