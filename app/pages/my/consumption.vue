@@ -202,7 +202,7 @@ const maxItem = computed(() => Math.max(1, ...(report.value?.topItems.map(c => c
                   <div class="h-2 flex-1 rounded-full bg-primary/10">
                     <div class="h-full rounded-full bg-primary" :style="{ width: `${Math.max(2, (row.cost / maxItem) * 100)}%` }" />
                   </div>
-                  <span class="w-20 shrink-0 text-end text-xs text-muted">{{ fmt.number(row.quantity) }} {{ t(`units.${lookups.item(row.itemId)?.unit ?? 'piece'}`) }}</span>
+                  <span class="w-20 shrink-0 text-end text-xs text-muted">{{ fmt.qty(row.quantity, lookups.item(row.itemId)?.unit) }}</span>
                 </div>
               </li>
             </ul>

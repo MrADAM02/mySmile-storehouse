@@ -1,4 +1,4 @@
-import type { IsoDate, IsoDay } from '~/types'
+import type { IsoDate, IsoDay, Unit } from '~/types'
 import { CURRENCY } from '~/utils/constants'
 import { parseIsoDay } from '~/utils/dates'
 
@@ -8,7 +8,7 @@ import { parseIsoDay } from '~/utils/dates'
  * the digit system is a user setting.
  */
 export function useFormat() {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const settings = useSettingsStore()
 
   const tag = computed(() =>
@@ -24,6 +24,9 @@ export function useFormat() {
       new Intl.NumberFormat(tag.value, { style: 'currency', currency: CURRENCY, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n),
     moneyCompact: (n: number) =>
       new Intl.NumberFormat(tag.value, { style: 'currency', currency: CURRENCY, notation: 'compact', maximumFractionDigits: 1 }).format(n),
+    /** "42 syringes" — count-aware unit label (English plural; Arabic uses the unit noun as is). */
+    qty: (n: number, unit: Unit | undefined, maximumFractionDigits = 0) =>
+      t(`unitCount.${unit ?? 'piece'}`, { n: new Intl.NumberFormat(tag.value, { maximumFractionDigits }).format(n) }, Math.abs(n) === 1 ? 1 : 2),
     percent: (ratio: number) =>
       new Intl.NumberFormat(tag.value, { style: 'percent', maximumFractionDigits: 0 }).format(ratio),
     date: (v: IsoDate | Date, style: 'short' | 'medium' | 'long' = 'medium') =>

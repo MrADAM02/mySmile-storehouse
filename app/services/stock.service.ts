@@ -1,6 +1,8 @@
-import type { AdjustmentReason, BatchDto, BatchQuery, CreateAdjustmentCommand, Id, MovementQuery, MovementType, StockMovement } from '~/types'
+import type { AdjustmentReason, BatchDto, BatchQuery, CreateAdjustmentCommand, Id, MovementLogPage, MovementLogQuery, MovementQuery, MovementType, StockMovement } from '~/types'
 import { batchDtos, sumByItem } from '~/mocks/ledger'
 import { findItem } from '~/mocks/rules'
+import { toMovementDtos } from '~/mocks/reporting'
+import { round2 } from '~/mocks/ledger'
 import { ApiError, newId, notFound, nowIso, readDb, requireRole, simulate, writeDb } from './_client'
 
 /** Adjustment reason → movement type. */
@@ -13,24 +15,59 @@ function movementTypeFor(reason: AdjustmentReason): MovementType {
 /** Reasons that can only reduce stock. */
 const OUTBOUND_ONLY: AdjustmentReason[] = ['expired', 'damaged', 'lost']
 
+/** Ledger rows matching the query, newest first. */
+function queryMovements(movements: readonly StockMovement[], query: MovementQuery): StockMovement[] {
+  const from = query.from ? new Date(query.from).getTime() : -Infinity
+  const to = query.to ? new Date(query.to).getTime() : Infinity
+  return movements
+    .filter((m) => {
+      const t = new Date(m.createdAt).getTime()
+      return t >= from && t <= to
+        && (!query.dentistId || m.dentistId === query.dentistId)
+        && (!query.itemId || m.itemId === query.itemId)
+        && (!query.userId || m.userId === query.userId)
+        && (!query.referenceId || m.referenceId === query.referenceId)
+        && (!query.types?.length || query.types.includes(m.type))
+    })
+    .reverse()
+}
+
 export const stockService = {
   /** GET /api/stock/movements?from=&to=&dentistId=&itemId=&types=&userId= — newest first. */
   getMovements(query: MovementQuery = {}): Promise<StockMovement[]> {
     return simulate(() => {
       requireRole('owner', 'storekeeper')
-      const from = query.from ? new Date(query.from).getTime() : -Infinity
-      const to = query.to ? new Date(query.to).getTime() : Infinity
-      return readDb().movements
-        .filter((m) => {
-          const t = new Date(m.createdAt).getTime()
-          return t >= from && t <= to
-            && (!query.dentistId || m.dentistId === query.dentistId)
-            && (!query.itemId || m.itemId === query.itemId)
-            && (!query.userId || m.userId === query.userId)
-            && (!query.referenceId || m.referenceId === query.referenceId)
-            && (!query.types?.length || query.types.includes(m.type))
-        })
-        .reverse()
+      return queryMovements(readDb().movements, query)
+    })
+  },
+
+  /**
+   * GET /api/stock/movements/log?…&page=&pageSize= — the audit trail: enriched rows, newest first,
+   * with in/out totals over every match. Without pageSize every match is returned (CSV export).
+   */
+  getMovementLog(query: MovementLogQuery = {}): Promise<MovementLogPage> {
+    return simulate(() => {
+      requireRole('owner', 'storekeeper')
+      const db = readDb()
+      const rows = queryMovements(db.movements, query)
+      const totals = { unitsIn: 0, unitsOut: 0, valueIn: 0, valueOut: 0 }
+      for (const m of rows) {
+        if (m.quantity > 0) {
+          totals.unitsIn += m.quantity
+          totals.valueIn += m.quantity * m.unitCost
+        }
+        else {
+          totals.unitsOut -= m.quantity
+          totals.valueOut -= m.quantity * m.unitCost
+        }
+      }
+      totals.valueIn = round2(totals.valueIn)
+      totals.valueOut = round2(totals.valueOut)
+      const pageSize = query.pageSize && query.pageSize > 0 ? query.pageSize : Math.max(1, rows.length)
+      const pages = Math.max(1, Math.ceil(rows.length / pageSize))
+      const page = Math.min(Math.max(1, query.page ?? 1), pages)
+      const slice = rows.slice((page - 1) * pageSize, page * pageSize)
+      return { items: toMovementDtos(db, slice), total: rows.length, page, pageSize, totals }
     })
   },
 

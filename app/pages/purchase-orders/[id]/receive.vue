@@ -118,7 +118,7 @@ async function submit() {
               </p>
               <p class="text-xs text-muted">
                 <span class="ltr-nums">{{ itemOf(l)?.sku }}</span>
-                · {{ t('receive.remaining', { n: fmt.number(l.remaining) }) }} {{ t(`units.${itemOf(l)?.unit ?? 'piece'}`) }}
+                · {{ t('receive.remaining', { n: fmt.qty(l.remaining, itemOf(l)?.unit) }) }}
                 · {{ fmt.money(l.unitCost) }}
               </p>
             </div>

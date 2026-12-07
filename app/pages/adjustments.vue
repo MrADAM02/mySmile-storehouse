@@ -45,7 +45,7 @@ const batch = computed(() => itemBatches.value.find(b => b.id === batchId.value)
 const batchItems = computed(() => itemBatches.value
   .filter(b => b.onHand > 0 || direction.value === 'in')
   .map(b => ({
-    label: `${b.lotNumber} · ${fmt.number(b.onHand)} ${t(`units.${item.value?.unit ?? 'piece'}`)}${b.expiryDate ? ` · ${fmt.day(b.expiryDate, 'short')}` : ''}`,
+    label: `${b.lotNumber} · ${fmt.qty(b.onHand, item.value?.unit)}${b.expiryDate ? ` · ${fmt.day(b.expiryDate, 'short')}` : ''}`,
     value: b.id,
   })))
 
@@ -230,7 +230,7 @@ async function writeOff(b: BatchDto) {
               <p class="text-xs text-muted">
                 <span class="ltr-nums">{{ b.lotNumber }}</span>
                 · {{ b.expiryDate ? fmt.day(b.expiryDate, 'short') : '' }}
-                · {{ fmt.number(b.onHand) }} {{ t(`units.${lookups.item(b.itemId)?.unit ?? 'piece'}`) }}
+                · {{ fmt.qty(b.onHand, lookups.item(b.itemId)?.unit) }}
                 · {{ fmt.money(b.onHand * b.costPerUnit) }}
               </p>
             </div>

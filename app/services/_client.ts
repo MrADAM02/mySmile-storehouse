@@ -69,11 +69,6 @@ export function notFound(entity: string): ApiError {
   return new ApiError(404, 'errors.notFound', { entity })
 }
 
-/** Placeholder for endpoints built in a later phase. */
-export function notImplemented(): never {
-  throw new ApiError(501, 'errors.notImplemented')
-}
-
 /** RFC 4122 v4 UUID; falls back to getRandomValues on insecure origins (e.g. phone over LAN IP). */
 export function newId(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()

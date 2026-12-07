@@ -19,7 +19,7 @@ const fmt = useFormat()
 const options = computed(() => props.items.map(i => ({
   label: ln(i),
   value: i.id,
-  description: `${i.sku} · ${fmt.number(i.onHand)} ${t(`units.${i.unit}`)}`,
+  description: `${i.sku} · ${fmt.qty(i.onHand, i.unit)}`,
   sku: i.sku,
   barcode: i.barcode,
   nameAr: i.nameAr,

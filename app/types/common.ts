@@ -23,3 +23,12 @@ export interface ApiErrorBody {
   code: string
   details?: Record<string, unknown>
 }
+
+/** One page of a list endpoint (`?page=&pageSize=`). */
+export interface Paged<T> {
+  items: T[]
+  total: number
+  /** 1-based. */
+  page: number
+  pageSize: number
+}

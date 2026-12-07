@@ -1,4 +1,4 @@
-import type { Id, IsoDate, IsoDay, Money } from './common'
+import type { Id, IsoDate, IsoDay, Money, Paged } from './common'
 
 export type ExpiryStatus = 'expired' | 'd30' | 'd60' | 'd90' | 'ok' | 'none'
 
@@ -70,4 +70,24 @@ export interface CreateAdjustmentCommand {
   quantity: number
   reasonCode: AdjustmentReason
   note: string
+}
+
+/** A ledger row enriched for the audit log: lot and a human reference (REQ-…, GRN-…). */
+export interface MovementDto extends StockMovement {
+  lotNumber: string | null
+  /** Document number of the reference, e.g. "REQ-2026-0142" or "GRN-2026-0031". */
+  referenceNumber: string | null
+  /** Set for goods receipts so the UI can link to the purchase order. */
+  purchaseOrderId: Id | null
+}
+
+export interface MovementLogQuery extends MovementQuery {
+  /** 1-based; omit pageSize to get every matching row (exports). */
+  page?: number
+  pageSize?: number
+}
+
+export interface MovementLogPage extends Paged<MovementDto> {
+  /** Over every matching row, not just this page. */
+  totals: { unitsIn: number, unitsOut: number, valueIn: Money, valueOut: Money }
 }

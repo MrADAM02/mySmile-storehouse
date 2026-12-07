@@ -36,14 +36,14 @@ const tone: Record<UiColor, string> = {
           <UIcon :name="props.icon" class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm text-muted">
+          <p class="line-clamp-2 text-sm leading-snug text-muted">
             {{ props.label }}
           </p>
           <USkeleton v-if="props.loading" class="mt-1.5 h-7 w-20" />
           <p v-else class="mt-0.5 text-2xl font-semibold text-highlighted tabular-nums">
             {{ props.value }}
           </p>
-          <p v-if="props.hint && !props.loading" class="mt-0.5 truncate text-xs text-dimmed">
+          <p v-if="props.hint && !props.loading" class="mt-0.5 text-xs text-dimmed">
             {{ props.hint }}
           </p>
         </div>
