@@ -66,7 +66,7 @@ const afterChange = (changed: boolean) => changed && refresh()
 <template>
   <AppPage :title="t('nav.equipment')" :read-only="isReadOnly">
     <template #toolbar>
-      <UDashboardToolbar class="flex-wrap gap-2 py-2">
+      <UDashboardToolbar class="flex-wrap gap-2 py-2" :ui="{ right: 'w-full flex-wrap sm:w-auto sm:flex-nowrap' }">
         <template #left>
           <UTabs v-model="tab" :items="tabs" :content="false" size="sm" variant="link" class="-mb-px max-w-full overflow-x-auto" />
         </template>

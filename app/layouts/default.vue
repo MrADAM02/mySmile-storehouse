@@ -3,9 +3,15 @@ const { groups, footer } = useNavigation()
 const { isRtl } = useAppLocale()
 const session = useSessionStore()
 const isDentist = computed(() => session.role === 'dentist')
+const { t } = useI18n()
 </script>
 
 <template>
+  <!-- Keyboard users can jump past the sidebar straight to the page. -->
+  <a
+    href="#content"
+    class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-100 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-inverted"
+  >{{ t('common.skipToContent') }}</a>
   <UDashboardGroup storage="local" storage-key="mysmile-dashboard">
     <UDashboardSidebar
       id="main-sidebar"

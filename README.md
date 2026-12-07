@@ -1,26 +1,200 @@
 # ابتسامتي | mySmile — Storehouse MVP
 
-Clickable, frontend-only demo of a dental-clinic storehouse (mock data in the browser).
-Nuxt 4 · Nuxt UI 4 · Pinia · @nuxtjs/i18n (Arabic default, English) · PWA.
+A clickable, frontend-only demo of a dental clinic's central storehouse. It answers one question for the
+clinic owner: **who takes which materials and equipment, and what does it cost?**
 
-## Run
+- Arabic by default (RTL), with English (LTR); light and dark themes; works on phones and desktops.
+- Installable as an app (PWA) and usable offline once loaded.
+- All data is mock data stored in the browser. There is no backend yet. The code is laid out so an
+  ASP.NET Core API can replace the mock layer without touching the pages.
+
+Stack: Nuxt 4 (SPA) · Nuxt UI 4 / Tailwind 4 · Pinia (persisted to localStorage) · @nuxtjs/i18n ·
+vue-chartjs · @vite-pwa/nuxt.
+
+---
+
+## Run locally
+
+Requirements: **Node 24+** and **pnpm** (npm/yarn are not supported; the lockfile is pnpm's).
 
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3050
-pnpm typecheck    # nuxi typecheck
-pnpm generate     # static site → .output/public (deploy to Cloudflare Pages / Netlify)
 ```
+
+| Command          | What it does                                                         |
+| ---------------- | -------------------------------------------------------------------- |
+| `pnpm dev`       | Dev server on port 3050 (the service worker is off in dev).         |
+| `pnpm typecheck` | `nuxi typecheck` (vue-tsc). Run it from the repo root.               |
+| `pnpm generate`  | Static build into `.output/public`, including the PWA service worker. |
+| `pnpm preview`   | Serves the production build on port 3050.                           |
 
 Nuxt DevTools are opt-in: `NUXT_DEVTOOLS=true pnpm dev`.
 
-## Architecture (short)
+## Deploy (static hosting)
 
-- `app/types/` — domain types shaped as future API DTOs.
-- `app/services/*.service.ts` — the **only** data access layer, shaped like REST endpoints
-  (simulated 200–400 ms latency). Swap each body for `$fetch('/api/…')` when the ASP.NET Core API exists.
-- `app/mocks/` — the mock backend: persisted Pinia "database", ledger math, deterministic seed generator.
-  Not auto-imported; only services use it.
-- Stock is never stored: it is always derived from the `StockMovement` ledger.
+`pnpm generate` produces a plain static site in `.output/public`. No server runtime is needed.
 
-Demo data loads on first visit; **Settings → Reset demo data** (or the user menu) regenerates it relative to today.
+Because the app is a single-page app, unknown paths such as `/items/<id>` must be served the app
+shell. `public/_redirects` (copied into the output) does that:
+
+```
+/*    /200.html   200
+```
+
+**Netlify**
+
+- Build command: `pnpm generate`
+- Publish directory: `.output/public`
+- Environment: `NODE_VERSION=24`
+- `_redirects` is picked up automatically.
+
+**Cloudflare Pages**
+
+- Framework preset: *None*
+- Build command: `pnpm generate`
+- Build output directory: `.output/public`
+- Environment variable: `NODE_VERSION=24`
+- Pages reads the same `_redirects` file.
+
+**Any other static host:** serve `.output/public` and rewrite unknown paths to `/200.html` with status 200.
+
+After the first deploy, open a deep link directly (for example a request or item detail page) and
+reload it to confirm the fallback works.
+
+HTTPS is required for installing the app and for the service worker (`localhost` is exempt).
+
+## Install as an app (PWA)
+
+- **Android (Chrome / Edge):** open the site → menu → *Install app* / *Add to Home screen*.
+- **iPhone / iPad (Safari):** Share → *Add to Home Screen*.
+- **Desktop (Chrome / Edge):** the install icon in the address bar.
+
+The app opens full-screen. After the first visit it works offline: every page, icon and font is
+precached, and the data already lives in the browser. A new deploy updates the app automatically on
+the next visit.
+
+## Demo data
+
+- Demo data loads on the first visit. It is generated from a fixed seed, so every reset gives the same
+  clinic. Dates are relative to the day of the reset, so "expires in 12 days" and "overdue" stay true.
+- **Settings → Reset demo data** (also in the user menu) restores the original state. Use it before each
+  demo.
+- Data is per browser. Two devices do not share data until the real API exists.
+
+The clinic in the demo:
+
+- 12 dentists across 8 specialties, the owner (Dr. Khalid Al-Otaibi) and the storekeeper (Fahad Al-Harbi).
+- About 80 catalogue items in 10 categories, plus about 15 tracked equipment units (handpieces, curing
+  lights, scalers, …).
+- 5 Saudi suppliers.
+- About 90 days of history: purchase orders, receipts, issues, returns, adjustments and write-offs.
+
+## Roles
+
+There are no passwords. The login page signs in as a role, and **user menu → Switch role** changes it
+at any time.
+
+| Role            | Home         | Can do                                                                                             |
+| --------------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| **Storekeeper** | `/dashboard` | Issue requests (FEFO lots), direct issue, returns, equipment check-out/in, adjustments and write-offs, items, suppliers, purchase orders and receiving. |
+| **Owner**       | `/dashboard` | Approves purchase orders above **SAR 5,000 before VAT**. Sees reports, the dentist comparison and the movements log. Staff pages are read-only. |
+| **Dentist**     | `/my/request`| Requests materials, tracks their requests, sees the equipment they hold and their own consumption. |
+
+Every page declares the roles that may open it. Every service re-checks the role and rejects anything
+else with a 403, just as the API will.
+
+## 10-minute demo script
+
+1. **Storekeeper → Dashboard.** Point out the pending requests, low-stock items, lots expiring within
+   30 days, one expired lot still on the shelf, and one overdue handpiece.
+2. **Requests → Dr. Turki's request → Approve & issue.** Lots are suggested *first-expiry-first-out*;
+   *Choose lots* lets the storekeeper override. Over-issuing is blocked.
+3. **Equipment → the overdue handpiece → Check in** with a condition (for example "needs
+   sterilization"). The unit status follows the condition.
+4. **Adjustments → Expired lots on the shelf → Write off.** Stock is never edited directly. Every change
+   is a movement with a reason.
+5. **Purchase orders → New → Add low-stock items** → submit. Over SAR 5,000 it waits for the owner;
+   under that it is approved immediately.
+6. **Switch role → Owner → Approvals.** Approve or reject the waiting order.
+7. **Owner dashboard → "Needs your attention".** Dr. Turki uses about 2.5× more composite than the other
+   general dentists. Open **Reports → Dentist comparison** to see him against the clinic, with the
+   median line.
+8. **Reports.** Consumption by dentist and month, waste, stock value and purchasing, each with CSV export.
+9. **Switch role → a dentist** (on a phone, or a narrow window). Show *New request* (frequent items
+   first), *My requests* with its status timeline, *My equipment* and *My consumption*.
+10. **Settings.** Switch Arabic/English, Western or Arabic-Indic digits, and light/dark theme.
+
+## Architecture
+
+```
+app/
+├─ types/          Domain types written as the future API's DTOs and commands
+├─ services/       The ONLY data access layer (one file per API area)
+├─ mocks/          The mock backend: persisted Pinia "database", ledger maths, seed generator
+├─ stores/         UI state only: session (current user) and settings (locale, digits)
+├─ composables/    Formatting (Intl), lookups, permissions, toasts, confirm dialogs
+├─ components/     app shell, common widgets, charts, and one folder per feature
+├─ pages/          Routes; each declares definePageMeta({ roles })
+└─ middleware/     Login redirect and role guard
+i18n/locales/      ar.json, en.json — every UI string
+```
+
+Rules the code follows:
+
+- **Pages and components never import `app/mocks/`.** They call services only, through
+  `useAsyncData(...)`, and refresh after a change.
+- **Stock is never stored.** On-hand quantity and value are always the sum of the `StockMovement`
+  ledger, per item and per lot. Each movement keeps the unit cost at that moment, so consumption and
+  waste reports stay accurate after prices change.
+- Services return plain copies of the data and throw `ApiError(status, code)`, where `code` is an i18n
+  key, so error messages are already translated.
+
+### Swapping in the ASP.NET Core API
+
+Each service method is documented with the endpoint it stands for:
+
+```ts
+// app/services/items.service.ts — today
+/** GET /api/items?search=&categoryId=&type=&stockLevel= */
+getItems(query: ItemQuery = {}): Promise<ItemListDto[]> {
+  return simulate(() => /* read the mock DB */)
+}
+
+// later — same signature, so no page changes
+getItems(query: ItemQuery = {}): Promise<ItemListDto[]> {
+  return $fetch('/api/items', { query })
+}
+```
+
+To make the switch:
+
+1. Replace each method body with a `$fetch` call.
+2. Map HTTP errors to `ApiError` in one `$fetch` interceptor.
+3. Delete `app/mocks/`.
+
+The DTOs in `app/types/` are the contract to implement on the .NET side.
+
+| Service      | Covers                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `auth`       | Login options, sign in/out, current user, demo reset                                     |
+| `items`      | Catalogue with on-hand, stock level, value and nearest expiry; categories; lots           |
+| `stock`      | Movements and the movements log, adjustments, lot write-off                               |
+| `issues`     | Requests (create, cancel, approve, issue, reject), FEFO suggestions, direct issue, returns |
+| `equipment`  | Units, check-out/check-in, status changes, loan history                                   |
+| `suppliers`  | CRUD                                                                                      |
+| `purchasing` | Purchase orders (draft → approval → sent → received), goods receipts                      |
+| `reports`    | Dashboards, consumption, trends, top items, dentist comparison, usage alerts, stock value, waste, purchasing, "my consumption" |
+
+### Business rules
+
+| Rule | Value |
+| --- | --- |
+| VAT | 15% |
+| Owner approval required | Purchase orders above SAR 5,000 before VAT |
+| Expiry windows | 30 / 60 / 90 days. Expired lots are never offered for issue. |
+| Lot picking | FEFO (first expiry, first out), with manual override |
+| Usage alert | A dentist is compared with peers in the same specialty (at least 2 others). The alert fires at 1.75× or more of the peer median, and only if the excess is at least 5 units. |
+| Comparison outlier | z-score of 2 or more against all dentists for the chosen item or category and period. Per-working-day figures exclude Fridays. |
+
+Constants are in `app/utils/constants.ts`. The stock rules are in `app/mocks/rules.ts` and the alert and outlier thresholds are at the top of `app/services/reports.service.ts`.

@@ -149,7 +149,8 @@
     "remove": "إزالة",
     "showMore": "عرض المزيد ({n})",
     "edit": "تعديل",
-    "delete": "حذف"
+    "delete": "حذف",
+    "skipToContent": "انتقل إلى المحتوى"
   },
   "login": {
     "title": "تسجيل الدخول",
