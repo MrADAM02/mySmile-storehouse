@@ -80,12 +80,12 @@ const wasLate = (c: EquipmentCheckout) => new Date(c.returnedAt ?? Date.now()).g
           <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-elevated text-muted">
             <UIcon name="i-lucide-stethoscope" class="size-6" />
           </div>
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 basis-48">
             <NuxtLink v-if="item" :to="`/items/${item.id}`" class="text-lg font-semibold text-highlighted hover:underline">
               {{ ln(item) }}
             </NuxtLink>
             <p class="ltr-nums text-sm text-muted">
-              {{ unit.assetTag }} · {{ t('equipment.serial') }} {{ unit.serialNumber }}
+              <bdi class="whitespace-nowrap">{{ unit.assetTag }}</bdi> · {{ t('equipment.serial') }} <bdi class="whitespace-nowrap">{{ unit.serialNumber }}</bdi>
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -98,7 +98,7 @@ const wasLate = (c: EquipmentCheckout) => new Date(c.returnedAt ?? Date.now()).g
         <!-- Current loan -->
         <div v-if="current" class="mt-4 flex flex-wrap items-center gap-3 rounded-lg p-3" :class="unit.isOverdue ? 'bg-error/10' : 'bg-elevated/60'">
           <UserAvatar :user="lookups.user(current.dentistId)" size="md" />
-          <div class="min-w-0 flex-1 text-sm">
+          <div class="min-w-0 flex-1 basis-40 text-sm">
             <p class="font-medium text-highlighted">
               {{ ln(lookups.user(current.dentistId)) }}
             </p>
@@ -128,7 +128,7 @@ const wasLate = (c: EquipmentCheckout) => new Date(c.returnedAt ?? Date.now()).g
         <ul v-else class="divide-y divide-default rounded-lg border border-default">
           <li v-for="c in history" :key="c.id" class="flex flex-wrap items-start gap-3 px-4 py-3">
             <UserAvatar :user="lookups.user(c.dentistId)" />
-            <div class="min-w-0 flex-1 text-sm">
+            <div class="min-w-0 flex-1 basis-40 text-sm">
               <p class="font-medium text-highlighted">
                 {{ ln(lookups.user(c.dentistId)) }}
               </p>

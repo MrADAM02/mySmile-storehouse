@@ -149,7 +149,8 @@
     "remove": "Remove",
     "showMore": "Show more ({n})",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "skipToContent": "Skip to content"
   },
   "login": {
     "title": "Sign in",

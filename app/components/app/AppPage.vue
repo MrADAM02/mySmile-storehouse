@@ -30,9 +30,9 @@ useHead({ title: () => props.title })
     </template>
 
     <template #body>
-      <div :class="isDentist ? 'pb-20 lg:pb-0' : ''">
+      <main id="content" tabindex="-1" class="outline-none" :class="isDentist ? 'pb-20 lg:pb-0' : ''">
         <slot />
-      </div>
+      </main>
     </template>
   </UDashboardPanel>
 </template>

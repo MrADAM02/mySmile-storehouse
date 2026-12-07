@@ -81,11 +81,11 @@ function open(item: ItemListDto) {
 <template>
   <AppPage :title="t('nav.items')" :read-only="isReadOnly">
     <template #toolbar>
-      <UDashboardToolbar class="flex-wrap gap-2 py-2">
+      <UDashboardToolbar class="flex-wrap gap-2 py-2" :ui="{ left: 'w-full flex-wrap sm:w-auto sm:flex-nowrap' }">
         <template #left>
           <SearchInput v-model="search" :placeholder="t('items.searchPlaceholder')" />
-          <USelect v-model="categoryId" :items="categoryItems" value-key="value" class="w-full sm:w-48" :placeholder="t('items.allCategories')" />
-          <USelect v-model="type" :items="typeItems" value-key="value" class="w-full sm:w-40" :placeholder="t('items.allTypes')" />
+          <USelect v-model="categoryId" :items="categoryItems" value-key="value" class="min-w-0 flex-1 sm:w-48 sm:flex-none" :placeholder="t('items.allCategories')" />
+          <USelect v-model="type" :items="typeItems" value-key="value" class="min-w-0 flex-1 sm:w-40 sm:flex-none" :placeholder="t('items.allTypes')" />
         </template>
         <template #right>
           <UTabs v-model="stockLevel" :items="stockTabs" :content="false" size="xs" variant="pill" />
@@ -117,13 +117,13 @@ function open(item: ItemListDto) {
         :loading="loading"
         class="hidden rounded-lg border border-default md:block"
         :ui="{ tr: 'cursor-pointer', td: 'py-2.5' }"
-        @select="(_e: Event, row: { original: ItemListDto }) => open(row.original)"
+        @select="(e: Event, row: { original: ItemListDto }) => { if (!(e.target as HTMLElement | null)?.closest('a')) open(row.original) }"
       >
         <template #name-cell="{ row }">
           <div class="min-w-0">
-            <p class="truncate font-medium text-highlighted">
+            <NuxtLink :to="`/items/${row.original.id}`" class="block truncate font-medium text-highlighted hover:underline focus-visible:underline focus-visible:outline-none">
               {{ ln(row.original) }}
-            </p>
+            </NuxtLink>
             <p class="text-xs text-muted">
               <span class="ltr-nums">{{ row.original.sku }}</span>
               <span v-if="row.original.trackBatch"> · {{ t('items.batchTracked') }}</span>
