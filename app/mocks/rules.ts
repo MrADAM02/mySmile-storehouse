@@ -91,3 +91,8 @@ export function buildIssueMovements(
 export function totalOf(allocations: BatchAllocation[]): number {
   return allocations.reduce((s, a) => s + Math.max(0, a.quantity), 0)
 }
+
+/** Next human-friendly document number, e.g. "PO-2026-0012". Increment the counter in the same write. */
+export function nextDocNumber(db: DbState, counter: keyof DbState['counters'], prefix: string, now = new Date()): string {
+  return `${prefix}-${now.getFullYear()}-${String(db.counters[counter] + 1).padStart(4, '0')}`
+}

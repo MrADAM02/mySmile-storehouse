@@ -11,7 +11,7 @@ import type {
 } from '~/types'
 import { allocateFefo, batchDtos, sumByItem } from '~/mocks/ledger'
 import { MAX_REQUEST_QTY } from '~/utils/constants'
-import { buildIssueMovements, findItem, totalOf, validateAllocations, type AllocationLine } from '~/mocks/rules'
+import { buildIssueMovements, findItem, nextDocNumber, totalOf, validateAllocations, type AllocationLine } from '~/mocks/rules'
 import { ApiError, currentUser, matchesSearch, newId, notFound, nowIso, readDb, requireRole, simulate, writeDb } from './_client'
 
 export const issuesService = {
@@ -77,11 +77,9 @@ export const issuesService = {
       if (byItem.size === 0) throw new ApiError(400, 'errors.emptyRequest')
 
       const now = new Date()
-      const year = now.getFullYear()
-      const seq = Math.max(0, ...db.issueRequests.map(r => Number(r.number.split('-')[2]) || 0)) + 1
       const request: IssueRequest = {
         id: newId(),
-        number: `REQ-${year}-${String(seq).padStart(4, '0')}`,
+        number: nextDocNumber(db, 'request', 'REQ', now),
         dentistId: user.id,
         status: 'pending',
         lines: [...byItem].map(([itemId, requestedQty]) => ({ id: newId(), itemId, requestedQty, issuedQty: 0, allocations: [] })),
@@ -91,7 +89,10 @@ export const issuesService = {
         handledAt: null,
         rejectionReason: null,
       }
-      writeDb(d => d.issueRequests.push(request))
+      writeDb((d) => {
+        d.issueRequests.push(request)
+        d.counters.request++
+      })
       return request
     })
   },

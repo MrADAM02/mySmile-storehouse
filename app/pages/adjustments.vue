@@ -149,7 +149,7 @@ async function writeOff(b: BatchDto) {
 
 <template>
   <AppPage :title="t('nav.adjustments')" :read-only="isReadOnly">
-    <div class="grid gap-6 lg:grid-cols-5">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <!-- Adjustment form (storekeeper) -->
       <UCard v-if="can('stock.adjust')" class="lg:col-span-3">
         <template #header>
@@ -170,7 +170,7 @@ async function writeOff(b: BatchDto) {
             <USelect v-model="batchId" :items="batchItems" value-key="value" class="w-full" :ui="{ base: 'ltr-nums' }" :placeholder="t('adjustments.pickLot')" />
           </UFormField>
 
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <UFormField :label="t('adjustments.reason')" required>
               <USelect v-model="reason" :items="reasonItems" value-key="value" class="w-full" />
             </UFormField>

@@ -12,6 +12,16 @@ export interface Supplier extends Localized {
 
 export type SupplierInput = Omit<Supplier, 'id'>
 
+/** Supplier with its purchasing activity, for lists. */
+export interface SupplierListDto extends Supplier {
+  /** Orders not yet fully received or closed. */
+  openOrders: number
+  totalOrders: number
+  /** Sum of non-cancelled order totals incl. VAT. */
+  totalSpend: Money
+  lastOrderAt: IsoDate | null
+}
+
 export type PurchaseOrderStatus =
   | 'draft'
   | 'pending_approval'

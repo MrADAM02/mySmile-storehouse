@@ -47,11 +47,11 @@ async function go(id: string | undefined) {
         </p>
       </div>
 
-      <div v-if="status === 'pending' && !options" class="grid gap-4 md:grid-cols-3">
+      <div v-if="status === 'pending' && !options" class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <USkeleton v-for="n in 3" :key="n" class="h-56 rounded-xl" />
       </div>
 
-      <div v-else-if="options" class="grid gap-4 md:grid-cols-3">
+      <div v-else-if="options" class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <!-- Owner -->
         <UCard class="flex flex-col" :ui="{ body: 'flex flex-1 flex-col gap-4' }">
           <div class="flex items-center gap-3">

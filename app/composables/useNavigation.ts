@@ -2,6 +2,8 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 /** Key of the pending-requests count; refresh it after handling a request. */
 export const PENDING_REQUESTS_KEY = 'nav:pending-requests'
+/** Key of the owner's purchase-order approval count. */
+export const PENDING_APPROVALS_KEY = 'nav:pending-approvals'
 
 /** Sidebar / bottom-nav entries for the signed-in role. Groups are rendered with separators. */
 export function useNavigation() {
@@ -17,6 +19,14 @@ export function useNavigation() {
       : 0),
     { watch: [() => session.role], default: () => 0 },
   )
+  const { data: approvals } = useAsyncData(
+    PENDING_APPROVALS_KEY,
+    async () => (session.role === 'owner' || session.role === 'storekeeper'
+      ? (await purchasingService.getPurchaseOrders({ status: 'pending_approval' })).length
+      : 0),
+    { watch: [() => session.role], default: () => 0 },
+  )
+  const approvalsBadge = computed(() => (approvals.value > 0 ? { label: fmt.number(approvals.value), color: 'warning' as const, variant: 'subtle' as const } : undefined))
   const requestsBadge = computed(() => (pending.value > 0 ? { label: fmt.number(pending.value), color: 'warning' as const, variant: 'subtle' as const } : undefined))
 
   const groups = computed<NavigationMenuItem[][]>(() => {
@@ -41,7 +51,7 @@ export function useNavigation() {
         return [
           [
             { label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/dashboard' },
-            { label: t('nav.approvals'), icon: 'i-lucide-badge-check', to: '/approvals' },
+            { label: t('nav.approvals'), icon: 'i-lucide-badge-check', to: '/approvals', badge: approvalsBadge.value },
             { label: t('nav.reports'), icon: 'i-lucide-chart-column', to: '/reports', exact: true },
             { label: t('nav.comparison'), icon: 'i-lucide-users', to: '/reports/comparison' },
             { label: t('nav.movements'), icon: 'i-lucide-history', to: '/movements' },

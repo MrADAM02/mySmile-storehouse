@@ -84,7 +84,7 @@ const loading = computed(() => status.value === 'pending' && !summary.value)
         />
       </div>
 
-      <div v-if="summary" class="grid gap-4 lg:grid-cols-2">
+      <div v-if="summary" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <UCard :ui="{ body: 'p-0 sm:p-0' }">
           <template #header>
             <p class="font-semibold text-highlighted">

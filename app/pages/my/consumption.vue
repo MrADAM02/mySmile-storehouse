@@ -159,7 +159,7 @@ const maxItem = computed(() => Math.max(1, ...(report.value?.topItems.map(c => c
           />
         </UCard>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <!-- By category: ranked horizontal bars, one hue -->
           <UCard>
             <template #header>

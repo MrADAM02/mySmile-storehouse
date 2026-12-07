@@ -105,7 +105,7 @@ function linesSummary(r: IssueRequest): string {
                 <span class="ltr-nums text-xs text-dimmed">{{ r.number }}</span>
               </p>
               <p class="truncate text-xs text-muted">
-                {{ t('requests.lines', { n: fmt.number(r.lines.length) }) }} · {{ linesSummary(r) }}
+                {{ t('requests.lines', { n: fmt.number(r.lines.length) }, r.lines.length) }} · {{ linesSummary(r) }}
               </p>
               <p v-if="r.note" class="mt-0.5 truncate text-xs text-toned">
                 “{{ r.note }}”
