@@ -1,0 +1,219 @@
+{
+  "app": {
+    "name": "ابتسامتي",
+    "nameEn": "mySmile",
+    "tagline": "مستودع العيادة",
+    "fullName": "ابتسامتي | mySmile"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "requests": "طلبات الصرف",
+    "directIssue": "صرف مباشر",
+    "items": "الأصناف",
+    "equipment": "الأجهزة",
+    "adjustments": "تسويات المخزون",
+    "purchaseOrders": "أوامر الشراء",
+    "suppliers": "الموردون",
+    "movements": "سجل الحركات",
+    "approvals": "الموافقات",
+    "reports": "التقارير",
+    "comparison": "مقارنة الأطباء",
+    "settings": "الإعدادات",
+    "newRequest": "طلب جديد",
+    "myRequests": "طلباتي",
+    "myEquipment": "أجهزتي",
+    "myConsumption": "استهلاكي",
+    "groupStorehouse": "المستودع",
+    "groupPurchasing": "المشتريات",
+    "groupInsights": "التحليلات",
+    "menu": "القائمة"
+  },
+  "roles": {
+    "owner": "المالك",
+    "storekeeper": "أمين المستودع",
+    "dentist": "طبيب أسنان"
+  },
+  "specialty": {
+    "general": "طب أسنان عام",
+    "endodontics": "علاج العصب",
+    "orthodontics": "تقويم الأسنان",
+    "prosthodontics": "التركيبات",
+    "oral_surgery": "جراحة الفم",
+    "pediatric": "أسنان الأطفال",
+    "implantology": "زراعة الأسنان",
+    "periodontics": "أمراض اللثة"
+  },
+  "units": {
+    "box": "علبة",
+    "piece": "قطعة",
+    "cartridge": "خرطوشة",
+    "pack": "عبوة",
+    "syringe": "حقنة",
+    "bottle": "زجاجة",
+    "kit": "طقم",
+    "pair": "زوج",
+    "roll": "لفة",
+    "tube": "أنبوب",
+    "set": "مجموعة",
+    "vial": "قارورة",
+    "pouch": "كيس"
+  },
+  "itemType": {
+    "consumable": "مستهلك",
+    "equipment": "جهاز"
+  },
+  "status": {
+    "request": {
+      "pending": "قيد الانتظار",
+      "approved": "معتمد",
+      "issued": "تم الصرف",
+      "rejected": "مرفوض",
+      "cancelled": "ملغى"
+    },
+    "po": {
+      "draft": "مسودة",
+      "pending_approval": "بانتظار الموافقة",
+      "approved": "معتمد",
+      "rejected": "مرفوض",
+      "sent": "مرسل للمورد",
+      "partially_received": "استلام جزئي",
+      "received": "مستلم",
+      "cancelled": "ملغى"
+    },
+    "equipment": {
+      "available": "متاح",
+      "checked_out": "مُعار",
+      "sterilization": "في التعقيم",
+      "maintenance": "في الصيانة",
+      "lost": "مفقود"
+    },
+    "stock": {
+      "ok": "متوفر",
+      "low": "منخفض",
+      "out": "نفد"
+    },
+    "expiry": {
+      "expired": "منتهي الصلاحية",
+      "d30": "ينتهي خلال 30 يوماً",
+      "d60": "ينتهي خلال 60 يوماً",
+      "d90": "ينتهي خلال 90 يوماً",
+      "ok": "صالح",
+      "none": "بدون صلاحية"
+    },
+    "movement": {
+      "receive": "استلام",
+      "issue": "صرف",
+      "return": "إرجاع",
+      "adjustment": "تسوية",
+      "expired": "إتلاف منتهي",
+      "damaged": "تالف"
+    },
+    "overdue": "متأخر"
+  },
+  "adjustmentReason": {
+    "count_correction": "تصحيح جرد",
+    "found": "عثر عليه",
+    "lost": "مفقود",
+    "expired": "منتهي الصلاحية",
+    "damaged": "تالف",
+    "other": "أخرى"
+  },
+  "returnCondition": {
+    "good": "سليم",
+    "needs_sterilization": "يحتاج تعقيم",
+    "needs_maintenance": "يحتاج صيانة",
+    "damaged": "تالف"
+  },
+  "common": {
+    "search": "بحث",
+    "searchPlaceholder": "ابحث…",
+    "loading": "جارٍ التحميل…",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "viewAll": "عرض الكل",
+    "all": "الكل",
+    "yes": "نعم",
+    "no": "لا",
+    "retry": "إعادة المحاولة",
+    "noResults": "لا توجد نتائج",
+    "today": "اليوم",
+    "comingSoon": "قريباً",
+    "comingSoonDesc": "هذه الشاشة ضمن المرحلة {phase} من النسخة التجريبية.",
+    "readOnly": "عرض فقط",
+    "sar": "ر.س"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "subtitle": "نسخة تجريبية — اختر الدور الذي تريد الدخول به",
+    "signInAs": "الدخول باسم",
+    "ownerDesc": "التقارير والتحليلات واعتماد أوامر الشراء",
+    "storekeeperDesc": "صرف المواد والاستلام والأجهزة والمشتريات",
+    "dentistDesc": "طلب المواد ومتابعة الطلبات والأجهزة والاستهلاك",
+    "chooseDentist": "اختر الطبيب",
+    "signIn": "دخول",
+    "demoNote": "جميع البيانات تجريبية ومحفوظة في هذا المتصفح فقط."
+  },
+  "userMenu": {
+    "switchRole": "تبديل الدور",
+    "dentists": "الأطباء",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "حسب النظام",
+    "settings": "الإعدادات",
+    "resetDemo": "إعادة ضبط البيانات التجريبية",
+    "signOut": "تسجيل الخروج"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "appearance": "المظهر واللغة",
+    "language": "اللغة",
+    "numerals": "الأرقام في الواجهة العربية",
+    "numeralsLatn": "أرقام غربية (123)",
+    "numeralsArab": "أرقام عربية (١٢٣)",
+    "theme": "السمة",
+    "demoData": "البيانات التجريبية",
+    "demoDataDesc": "البيانات محفوظة في هذا المتصفح. يمكنك إعادتها إلى الحالة الأصلية في أي وقت.",
+    "seededAt": "تاريخ إنشاء البيانات",
+    "resetDemo": "إعادة ضبط البيانات التجريبية",
+    "resetConfirmTitle": "إعادة ضبط البيانات؟",
+    "resetConfirmDesc": "سيتم حذف كل التغييرات التي أجريتها وإعادة إنشاء البيانات التجريبية. لا يمكن التراجع عن هذا الإجراء.",
+    "resetDone": "تمت إعادة ضبط البيانات التجريبية",
+    "preview": "معاينة"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "ownerTitle": "نظرة عامة",
+    "greeting": "مرحباً، {name}",
+    "pendingRequests": "طلبات بانتظار الصرف",
+    "lowStock": "أصناف منخفضة المخزون",
+    "expiring30": "تشغيلات تنتهي خلال 30 يوماً",
+    "expired": "تشغيلات منتهية في المستودع",
+    "overdueEquipment": "أجهزة متأخرة الإرجاع",
+    "stockValue": "قيمة المخزون",
+    "waste30": "الهدر (آخر 30 يوماً)",
+    "todaysMovements": "حركات اليوم",
+    "pendingApprovals": "أوامر شراء بانتظار الموافقة",
+    "phaseNote": "لوحات المعلومات الكاملة والرسوم البيانية تأتي في المراحل القادمة."
+  },
+  "toast": {
+    "signedIn": "مرحباً {name}",
+    "signedOut": "تم تسجيل الخروج",
+    "roleSwitched": "أنت الآن: {name}"
+  },
+  "errors": {
+    "title": "حدث خطأ",
+    "unauthorized": "يرجى تسجيل الدخول",
+    "forbidden": "ليست لديك صلاحية لهذا الإجراء",
+    "notFound": "العنصر غير موجود",
+    "notImplemented": "هذه الميزة قيد التطوير",
+    "insufficientStock": "الكمية المطلوبة أكبر من المخزون المتاح",
+    "unexpected": "حدث خطأ غير متوقع",
+    "pageNotFound": "الصفحة غير موجودة",
+    "backHome": "العودة للرئيسية"
+  }
+}

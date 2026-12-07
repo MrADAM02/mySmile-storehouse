@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Arabic UI uses IBM Plex Sans Arabic first; English uses Inter. */
+html[dir='rtl'] {
+  --font-sans: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+}
+
+:root {
+  --ui-radius: 0.5rem;
+}
+
+/* Keep digits/codes (SKUs, lot numbers, serials) readable and left-to-right even inside RTL text. */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Mirror inherently directional icons in RTL (arrows, log-in/out, undo/redo, send…).
+ * Chevrons inside Nuxt UI components are already handled by the library; use <DirIcon> for our own.
+ */
+html[dir='rtl'] :is(
+  .iconify[class*='i-lucide:arrow-left'],
+  .iconify[class*='i-lucide:arrow-right'],
+  .iconify[class*='i-lucide:log-in'],
+  .iconify[class*='i-lucide:log-out'],
+  .iconify[class*='i-lucide:undo'],
+  .iconify[class*='i-lucide:redo'],
+  .iconify[class*='i-lucide:send'],
+  .iconify[class*='i-lucide:hand-helping'],
+  .iconify[class*='i-lucide:external-link']
+) {
+  transform: scaleX(-1);
+}
+
+/* Bottom navigation spacing on iOS home-indicator devices */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

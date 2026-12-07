@@ -1,0 +1,219 @@
+{
+  "app": {
+    "name": "mySmile",
+    "nameEn": "mySmile",
+    "tagline": "Clinic storehouse",
+    "fullName": "ابتسامتي | mySmile"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "requests": "Issue requests",
+    "directIssue": "Direct issue",
+    "items": "Items",
+    "equipment": "Equipment",
+    "adjustments": "Stock adjustments",
+    "purchaseOrders": "Purchase orders",
+    "suppliers": "Suppliers",
+    "movements": "Movements log",
+    "approvals": "Approvals",
+    "reports": "Reports",
+    "comparison": "Dentist comparison",
+    "settings": "Settings",
+    "newRequest": "New request",
+    "myRequests": "My requests",
+    "myEquipment": "My equipment",
+    "myConsumption": "My consumption",
+    "groupStorehouse": "Storehouse",
+    "groupPurchasing": "Purchasing",
+    "groupInsights": "Insights",
+    "menu": "Menu"
+  },
+  "roles": {
+    "owner": "Owner",
+    "storekeeper": "Storekeeper",
+    "dentist": "Dentist"
+  },
+  "specialty": {
+    "general": "General dentistry",
+    "endodontics": "Endodontics",
+    "orthodontics": "Orthodontics",
+    "prosthodontics": "Prosthodontics",
+    "oral_surgery": "Oral surgery",
+    "pediatric": "Pediatric dentistry",
+    "implantology": "Implantology",
+    "periodontics": "Periodontics"
+  },
+  "units": {
+    "box": "box",
+    "piece": "piece",
+    "cartridge": "cartridge",
+    "pack": "pack",
+    "syringe": "syringe",
+    "bottle": "bottle",
+    "kit": "kit",
+    "pair": "pair",
+    "roll": "roll",
+    "tube": "tube",
+    "set": "set",
+    "vial": "vial",
+    "pouch": "pouch"
+  },
+  "itemType": {
+    "consumable": "Consumable",
+    "equipment": "Equipment"
+  },
+  "status": {
+    "request": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "issued": "Issued",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "po": {
+      "draft": "Draft",
+      "pending_approval": "Awaiting approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "sent": "Sent to supplier",
+      "partially_received": "Partially received",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "equipment": {
+      "available": "Available",
+      "checked_out": "Checked out",
+      "sterilization": "Sterilization",
+      "maintenance": "Maintenance",
+      "lost": "Lost"
+    },
+    "stock": {
+      "ok": "In stock",
+      "low": "Low",
+      "out": "Out of stock"
+    },
+    "expiry": {
+      "expired": "Expired",
+      "d30": "Expires ≤ 30 days",
+      "d60": "Expires ≤ 60 days",
+      "d90": "Expires ≤ 90 days",
+      "ok": "Valid",
+      "none": "No expiry"
+    },
+    "movement": {
+      "receive": "Receive",
+      "issue": "Issue",
+      "return": "Return",
+      "adjustment": "Adjustment",
+      "expired": "Expired write-off",
+      "damaged": "Damaged"
+    },
+    "overdue": "Overdue"
+  },
+  "adjustmentReason": {
+    "count_correction": "Count correction",
+    "found": "Found",
+    "lost": "Lost",
+    "expired": "Expired",
+    "damaged": "Damaged",
+    "other": "Other"
+  },
+  "returnCondition": {
+    "good": "Good",
+    "needs_sterilization": "Needs sterilization",
+    "needs_maintenance": "Needs maintenance",
+    "damaged": "Damaged"
+  },
+  "common": {
+    "search": "Search",
+    "searchPlaceholder": "Search…",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "close": "Close",
+    "back": "Back",
+    "viewAll": "View all",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "retry": "Retry",
+    "noResults": "No results",
+    "today": "Today",
+    "comingSoon": "Coming soon",
+    "comingSoonDesc": "This screen is part of phase {phase} of the demo.",
+    "readOnly": "Read-only",
+    "sar": "SAR"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Demo — choose the role you want to sign in as",
+    "signInAs": "Sign in as",
+    "ownerDesc": "Reports, analytics and purchase-order approvals",
+    "storekeeperDesc": "Issuing, receiving, equipment and purchasing",
+    "dentistDesc": "Request materials, track requests, equipment and consumption",
+    "chooseDentist": "Choose a dentist",
+    "signIn": "Sign in",
+    "demoNote": "All data is demo data, stored in this browser only."
+  },
+  "userMenu": {
+    "switchRole": "Switch role",
+    "dentists": "Dentists",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "settings": "Settings",
+    "resetDemo": "Reset demo data",
+    "signOut": "Sign out"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance & language",
+    "language": "Language",
+    "numerals": "Digits in the Arabic interface",
+    "numeralsLatn": "Western digits (123)",
+    "numeralsArab": "Arabic-Indic digits (١٢٣)",
+    "theme": "Theme",
+    "demoData": "Demo data",
+    "demoDataDesc": "Data is stored in this browser. You can restore the original demo state at any time.",
+    "seededAt": "Data generated",
+    "resetDemo": "Reset demo data",
+    "resetConfirmTitle": "Reset demo data?",
+    "resetConfirmDesc": "All your changes will be discarded and the demo data regenerated. This cannot be undone.",
+    "resetDone": "Demo data has been reset",
+    "preview": "Preview"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "ownerTitle": "Overview",
+    "greeting": "Welcome, {name}",
+    "pendingRequests": "Requests awaiting issue",
+    "lowStock": "Low-stock items",
+    "expiring30": "Lots expiring within 30 days",
+    "expired": "Expired lots on the shelf",
+    "overdueEquipment": "Overdue equipment",
+    "stockValue": "Stock value",
+    "waste30": "Waste (last 30 days)",
+    "todaysMovements": "Today's movements",
+    "pendingApprovals": "POs awaiting approval",
+    "phaseNote": "Full dashboards and charts arrive in the next phases."
+  },
+  "toast": {
+    "signedIn": "Welcome, {name}",
+    "signedOut": "Signed out",
+    "roleSwitched": "You are now: {name}"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "unauthorized": "Please sign in",
+    "forbidden": "You don't have permission for this action",
+    "notFound": "Not found",
+    "notImplemented": "This feature is still being built",
+    "insufficientStock": "Requested quantity exceeds available stock",
+    "unexpected": "An unexpected error occurred",
+    "pageNotFound": "Page not found",
+    "backHome": "Back to home"
+  }
+}
