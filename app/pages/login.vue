@@ -29,17 +29,18 @@ async function go(id: string | undefined) {
 
 <template>
   <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 py-6 sm:py-10">
-    <header class="flex items-center justify-between gap-4">
-      <AppLogo size="lg" />
-      <div class="flex items-center gap-1">
-        <LocaleToggle />
-        <UColorModeButton />
-      </div>
+    <header class="on-navy-dark flex items-center justify-end gap-1">
+      <LocaleToggle />
+      <UColorModeButton />
     </header>
 
-    <main class="flex flex-1 flex-col justify-center py-10">
-      <div class="mb-8 text-center sm:mb-10">
-        <h1 class="text-2xl font-bold text-highlighted sm:text-3xl">
+    <main class="flex flex-1 flex-col justify-center py-6 sm:py-10">
+      <div class="on-navy-dark mb-8 flex flex-col items-center text-center sm:mb-10">
+        <AppLogo variant="full" />
+        <p class="mt-3 text-lg font-medium text-mist-700 sm:text-xl dark:text-mist-300">
+          {{ t('app.slogan') }}
+        </p>
+        <h1 class="mt-8 text-2xl font-bold text-highlighted sm:mt-10 sm:text-3xl">
           {{ t('login.signInAs') }}
         </h1>
         <p class="mt-2 text-muted">
@@ -112,7 +113,7 @@ async function go(id: string | undefined) {
         <!-- Dentist -->
         <UCard class="flex flex-col" :ui="{ body: 'flex flex-1 flex-col gap-4' }">
           <div class="flex items-center gap-3">
-            <div class="flex size-11 items-center justify-center rounded-xl bg-info/10 text-info">
+            <div class="flex size-11 items-center justify-center rounded-xl bg-navy-900/10 text-navy-900 dark:bg-white/10 dark:text-white">
               <UIcon name="i-lucide-smile" class="size-6" />
             </div>
             <div class="min-w-0">
@@ -137,7 +138,7 @@ async function go(id: string | undefined) {
           <UButton
             block
             size="lg"
-            color="info"
+            color="neutral"
             :label="t('login.signIn')"
             :loading="busy && pendingId === dentistId"
             :disabled="busy || !dentistId"
@@ -146,7 +147,7 @@ async function go(id: string | undefined) {
         </UCard>
       </div>
 
-      <p class="mt-8 flex items-center justify-center gap-2 text-center text-xs text-dimmed">
+      <p class="on-navy-dark mt-8 flex items-center justify-center gap-2 text-center text-xs text-dimmed">
         <UIcon name="i-lucide-info" class="size-4 shrink-0" />
         {{ t('login.demoNote') }}
       </p>

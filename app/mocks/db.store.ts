@@ -17,7 +17,7 @@ import type {
 
 /**
  * The mock "database". Only `app/services/*` may use it — it stands in for the .NET API.
- * Persisted to localStorage under `mysmile:db`.
+ * Persisted to localStorage under `ebtisamaty:db`.
  */
 export interface DbState {
   seedVersion: number | null

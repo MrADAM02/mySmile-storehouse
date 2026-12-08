@@ -60,7 +60,7 @@ export function buildUsers(rng: Rng): SeedUsers {
       nameEn: d.nameEn,
       role: d.role,
       specialty: d.specialty,
-      email: `${d.email}@mysmile.sa`,
+      email: `${d.email}@ebtisamaty.sa`,
       phone: `+9665${rng.int(0, 9)}${rng.digits(7)}`,
       isActive: true,
     }

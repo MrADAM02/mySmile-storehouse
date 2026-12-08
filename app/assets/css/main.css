@@ -6,6 +6,103 @@
   --font-arabic: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* `static`: always emit these variables — Nuxt UI references them from runtime-injected CSS
+   that Tailwind can't see, so without it unused-looking steps would be stripped. */
+@theme static {
+  /*
+   * Ebtisamaty brand palettes. Each brand hex sits unchanged at its anchor step; the other
+   * steps are generated in OKLCH (same hue, Tailwind-like lightness curve).
+   * steel = primary, lagoon = secondary/accent, mist = muted grey-teal, navy = sidebar/login/theme.
+   */
+  /* steel: #2C5F94 at 700 */
+  --color-steel-50: oklch(97.5% 0.011 251.6);
+  --color-steel-100: oklch(93.6% 0.027 251.6);
+  --color-steel-200: oklch(88.4% 0.035 251.6);
+  --color-steel-300: oklch(80.9% 0.048 251.6);
+  --color-steel-400: oklch(70.3% 0.065 251.6);
+  --color-steel-500: oklch(61.6% 0.079 251.6);
+  --color-steel-600: oklch(53.7% 0.092 251.6);
+  --color-steel-700: #2c5f94;
+  --color-steel-800: oklch(40.6% 0.089 251.6);
+  --color-steel-900: oklch(35.7% 0.080 251.6);
+  --color-steel-950: oklch(25.0% 0.061 251.6);
+  /* lagoon: #35ADA8 at 500 */
+  --color-lagoon-50: oklch(97.5% 0.021 190.9);
+  --color-lagoon-100: oklch(94.3% 0.030 190.9);
+  --color-lagoon-200: oklch(90.1% 0.042 190.9);
+  --color-lagoon-300: oklch(83.9% 0.059 190.9);
+  --color-lagoon-400: oklch(75.3% 0.083 190.9);
+  --color-lagoon-500: #35ada8;
+  --color-lagoon-600: oklch(58.4% 0.094 190.9);
+  --color-lagoon-700: oklch(51.1% 0.087 190.9);
+  --color-lagoon-800: oklch(43.0% 0.073 190.9);
+  --color-lagoon-900: oklch(37.3% 0.064 190.9);
+  --color-lagoon-950: oklch(25.0% 0.043 190.9);
+  /* mist: #82B3B6 at 400 */
+  --color-mist-50: oklch(97.5% 0.010 200.8);
+  --color-mist-100: oklch(94.0% 0.016 200.8);
+  --color-mist-200: oklch(89.4% 0.024 200.8);
+  --color-mist-300: oklch(82.7% 0.036 200.8);
+  --color-mist-400: #82b3b6;
+  --color-mist-500: oklch(63.8% 0.048 200.8);
+  --color-mist-600: oklch(55.0% 0.044 200.8);
+  --color-mist-700: oklch(48.4% 0.041 200.8);
+  --color-mist-800: oklch(41.1% 0.038 200.8);
+  --color-mist-900: oklch(36.0% 0.036 200.8);
+  --color-mist-950: oklch(25.0% 0.031 200.8);
+  /* navy: #00305A at 900 */
+  --color-navy-50: oklch(97.5% 0.012 251.0);
+  --color-navy-100: oklch(93.2% 0.022 251.0);
+  --color-navy-200: oklch(87.5% 0.028 251.0);
+  --color-navy-300: oklch(79.3% 0.037 251.0);
+  --color-navy-400: oklch(67.7% 0.050 251.0);
+  --color-navy-500: oklch(58.2% 0.060 251.0);
+  --color-navy-600: oklch(49.5% 0.069 251.0);
+  --color-navy-700: oklch(42.9% 0.076 251.0);
+  --color-navy-800: oklch(35.7% 0.084 251.0);
+  --color-navy-900: #00305a;
+  --color-navy-950: oklch(23.6% 0.053 251.0);
+}
+
+/*
+ * Which step Nuxt UI uses as "the" primary/secondary colour. The brand blue is steel-700;
+ * light-mode teal uses lagoon-700 so white button text stays above 4.5:1 (the exact #35ADA8 lives in the logos).
+ * Doubled selectors outrank the :root rules Nuxt UI injects at runtime.
+ */
+:root:not(.dark) {
+  --ui-primary: var(--ui-color-primary-700);
+  --ui-secondary: var(--ui-color-secondary-700);
+}
+:root.dark {
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+}
+
+/*
+ * A navy "island": re-scopes Nuxt UI's tokens to light-on-navy so every component inside
+ * (navigation menu, user menu, separators, buttons) adapts without per-component overrides.
+ * `.on-navy-dark` applies the same tokens only in dark mode, for text sitting on the navy login page.
+ */
+.navy-surface {
+  background-color: var(--color-navy-900);
+  color: var(--ui-text);
+}
+.navy-surface,
+.dark .on-navy-dark {
+  --ui-text-dimmed: rgb(255 255 255 / 0.5);
+  --ui-text-muted: rgb(255 255 255 / 0.72);
+  --ui-text-toned: rgb(255 255 255 / 0.82);
+  --ui-text: rgb(255 255 255 / 0.9);
+  --ui-text-highlighted: #fff;
+  --ui-bg-muted: rgb(255 255 255 / 0.05);
+  --ui-bg-elevated: rgb(255 255 255 / 0.09);
+  --ui-bg-accented: rgb(255 255 255 / 0.14);
+  --ui-border: rgb(255 255 255 / 0.12);
+  --ui-border-muted: rgb(255 255 255 / 0.08);
+  --ui-border-accented: rgb(255 255 255 / 0.18);
+  --ui-primary: var(--color-lagoon-400);
+}
+
 /* Arabic UI uses IBM Plex Sans Arabic first; English uses Inter. */
 html[dir='rtl'] {
   --font-sans: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;

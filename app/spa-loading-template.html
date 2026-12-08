@@ -1,0 +1,47 @@
+<!-- Shown by Nuxt while the app's JavaScript loads. The color-mode script in <head> has already set html.dark. -->
+<div id="ebt-splash" role="status" aria-label="ابتسامتي | Ebtisamaty">
+  <img class="ebt-light" src="/brand/logo-full.svg" alt="" width="416" height="289">
+  <img class="ebt-white" src="/brand/logo-full-white.svg" alt="" width="416" height="289">
+  <span class="ebt-bar" aria-hidden="true"></span>
+</div>
+<style>
+  #ebt-splash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background: #ffffff;
+  }
+  #ebt-splash img { width: min(60vw, 260px); height: auto; }
+  #ebt-splash .ebt-white { display: none; }
+  html.dark #ebt-splash { background: #00305a; }
+  html.dark #ebt-splash .ebt-light { display: none; }
+  html.dark #ebt-splash .ebt-white { display: block; }
+  #ebt-splash .ebt-bar {
+    position: relative;
+    width: 120px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgb(53 173 168 / 0.2);
+  }
+  #ebt-splash .ebt-bar::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 40%;
+    border-radius: 3px;
+    background: #35ada8;
+    animation: ebt-slide 1.1s ease-in-out infinite;
+  }
+  @keyframes ebt-slide {
+    from { inset-inline-start: -40%; }
+    to { inset-inline-start: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ebt-splash .ebt-bar::after { animation: none; inset-inline-start: 30%; }
+  }
+</style>

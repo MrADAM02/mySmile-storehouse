@@ -13,7 +13,7 @@ useHead({ title: () => props.title })
       <UDashboardNavbar :title="props.title" :toggle="!isDentist">
         <template #leading>
           <UDashboardSidebarCollapse v-if="!isDentist" class="hidden lg:inline-flex" />
-          <AppLogo v-else-if="!props.back" collapsed class="lg:hidden" />
+          <AppLogo v-else-if="!props.back" class="lg:hidden" />
           <UButton v-if="props.back" :to="props.back" color="neutral" variant="ghost" icon="i-lucide-arrow-left" :aria-label="t('common.back')" />
         </template>
         <template #trailing>

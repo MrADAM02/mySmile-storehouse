@@ -8,7 +8,7 @@ const { t } = useI18n()
 <template>
   <UApp>
     <div class="flex min-h-dvh flex-col items-center justify-center gap-6 p-6 text-center">
-      <AppLogo size="lg" />
+      <AppLogo variant="full" />
       <UEmpty
         icon="i-lucide-map-pin-off"
         :title="props.error.statusCode === 404 ? t('errors.pageNotFound') : t('errors.title')"

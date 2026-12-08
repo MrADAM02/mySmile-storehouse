@@ -1,10 +1,16 @@
-# ابتسامتي | mySmile — Storehouse MVP
+# ابتسامتي | Ebtisamaty — Storehouse MVP
+
+مجمع ابتسامتي لطب الأسنان · Ebtisamaty Dental Complex
 
 A clickable, frontend-only demo of a dental clinic's central storehouse. It answers one question for the
 clinic owner: **who takes which materials and equipment, and what does it cost?**
 
 - Arabic by default (RTL), with English (LTR); light and dark themes; works on phones and desktops.
 - Installable as an app (PWA) and usable offline once loaded.
+- Branding: logos in `public/brand/` (full logo, wordmark, icon — each with a white variant for dark
+  surfaces) and four brand palettes in `app/assets/css/main.css`: steel `#2C5F94` (primary),
+  lagoon `#35ADA8` (accent), mist `#82B3B6` and navy `#00305A` (sidebar, dark login, app theme colour).
+  PWA icons are generated from `public/brand/logo-icon.svg` at build time.
 - All data is mock data stored in the browser. There is no backend yet. The code is laid out so an
   ASP.NET Core API can replace the mock layer without touching the pages.
 
