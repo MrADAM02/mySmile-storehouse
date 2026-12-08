@@ -1,8 +1,9 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'teal',
-      secondary: 'sky',
+      // Ebtisamaty brand palettes, defined in assets/css/main.css.
+      primary: 'steel',
+      secondary: 'lagoon',
       neutral: 'slate',
     },
   },

@@ -4,7 +4,7 @@ import { ar, en } from '@nuxt/ui/locale'
 const { locale, dir } = useAppLocale()
 
 useHead({
-  titleTemplate: title => (title ? `${title} · ابتسامتي mySmile` : 'ابتسامتي | mySmile'),
+  titleTemplate: title => (title ? `${title} · ابتسامتي Ebtisamaty` : 'ابتسامتي | Ebtisamaty'),
   htmlAttrs: {
     lang: () => (locale.value === 'ar' ? 'ar-SA' : 'en'),
     dir: () => dir.value,

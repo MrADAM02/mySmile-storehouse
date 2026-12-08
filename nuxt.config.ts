@@ -1,4 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
+
+/** Brand navy: sidebar, dark login, PWA theme colour, icon backgrounds. */
+const NAVY = '#00305A'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
 
@@ -38,18 +43,18 @@ export default defineNuxtConfig({
     head: {
       // Arabic is the default — avoid an LTR flash before the app mounts.
       htmlAttrs: { lang: 'ar-SA', dir: 'rtl' },
-      title: 'ابتسامتي | mySmile',
+      title: 'ابتسامتي | Ebtisamaty',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'mySmile dental clinic storehouse' },
-        { name: 'theme-color', content: '#0d9488' },
+        { name: 'description', content: 'مستودع مجمع ابتسامتي لطب الأسنان — Ebtisamaty Dental Complex storehouse' },
+        { name: 'theme-color', content: NAVY },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
       ],
       // Static in the SPA shell so the PWA is installable before any JS runs.
       link: [
         { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
-        { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' },
+        { rel: 'icon', href: '/brand/logo-icon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon-180x180.png' },
       ],
     },
@@ -89,26 +94,32 @@ export default defineNuxtConfig({
 
   piniaPluginPersistedstate: {
     storage: 'localStorage',
-    key: 'mysmile:%id',
+    key: 'ebtisamaty:%id',
   },
 
   pwa: {
     registerType: 'autoUpdate',
     manifest: {
-      name: 'ابتسامتي | mySmile Storehouse',
-      short_name: 'mySmile',
-      description: 'مستودع عيادة ابتسامتي لطب الأسنان — mySmile dental storehouse',
+      name: 'Ebtisamaty',
+      short_name: 'ابتسامتي',
+      description: 'مجمع ابتسامتي لطب الأسنان — مستودع العيادة · Ebtisamaty Dental Complex storehouse',
       lang: 'ar',
       dir: 'rtl',
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      theme_color: '#0d9488',
+      theme_color: NAVY,
       background_color: '#ffffff',
     },
     pwaAssets: {
-      image: 'public/logo.svg',
-      preset: 'minimal-2023',
+      image: 'public/brand/logo-icon.svg',
+      // Maskable and Apple icons get a full-bleed navy background (no white/black corners
+      // around the rounded square); transparent icons and favicon.ico stay as drawn.
+      preset: {
+        ...minimal2023Preset,
+        maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: NAVY } },
+        apple: { ...minimal2023Preset.apple, resizeOptions: { background: NAVY } },
+      },
     },
     generateSW: {
       navigateFallback: '/',

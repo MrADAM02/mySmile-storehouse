@@ -1,9 +1,11 @@
 {
   "app": {
     "name": "ابتسامتي",
-    "nameEn": "mySmile",
+    "nameEn": "Ebtisamaty",
     "tagline": "مستودع العيادة",
-    "fullName": "ابتسامتي | mySmile"
+    "fullName": "ابتسامتي | Ebtisamaty",
+    "clinicName": "مجمع ابتسامتي لطب الأسنان",
+    "slogan": "ابتسم فأنت أجمل"
   },
   "nav": {
     "dashboard": "لوحة التحكم",

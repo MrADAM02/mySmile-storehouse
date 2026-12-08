@@ -12,16 +12,15 @@ const { t } = useI18n()
     href="#content"
     class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-100 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-inverted"
   >{{ t('common.skipToContent') }}</a>
-  <UDashboardGroup storage="local" storage-key="mysmile-dashboard">
+  <UDashboardGroup storage="local" storage-key="ebtisamaty-dashboard">
     <UDashboardSidebar
       id="main-sidebar"
       collapsible
       :menu="{ side: isRtl ? 'right' : 'left' }"
-      class="bg-elevated/25"
-      :ui="{ footer: 'lg:border-t lg:border-default' }"
+      :ui="{ root: 'navy-surface border-e-0', content: 'navy-surface', footer: 'lg:border-t lg:border-default' }"
     >
       <template #header="{ collapsed }">
-        <AppLogo :collapsed="collapsed" />
+        <AppLogo :variant="collapsed ? 'icon' : 'wordmark'" tone="white" :subtitle="!collapsed" />
       </template>
 
       <template #default="{ collapsed }">
