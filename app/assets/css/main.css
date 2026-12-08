@@ -146,3 +146,20 @@ html[dir='rtl'] :is(
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/*
+ * Link-variant tab strips scroll sideways on narrow screens. Overflow on one
+ * axis forces the other to `auto`, and the tab underline sits 1–2px below the
+ * list, so without this a tiny vertical scrollbar appears. Leave room for the
+ * underline, block vertical scroll and hide the bar (touch/trackpad swipe still works).
+ */
+.tabs-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  margin-bottom: -2px;
+  scrollbar-width: none;
+}
+.tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
