@@ -75,7 +75,7 @@ function linesSummary(r: IssueRequest): string {
     <template #toolbar>
       <UDashboardToolbar class="flex-wrap gap-2 py-2" :ui="{ right: 'w-full flex-wrap sm:w-auto sm:flex-nowrap' }">
         <template #left>
-          <UTabs v-model="tab" :items="tabs" :content="false" size="sm" variant="link" class="-mb-px overflow-x-auto" />
+          <UTabs v-model="tab" :items="tabs" :content="false" size="sm" variant="link" class="tabs-scroll max-w-full" />
         </template>
         <template #right>
           <SearchInput v-model="search" :placeholder="t('requests.searchPlaceholder')" />

@@ -37,10 +37,7 @@ async function go(id: string | undefined) {
     <main class="flex flex-1 flex-col justify-center py-6 sm:py-10">
       <div class="on-navy-dark mb-8 flex flex-col items-center text-center sm:mb-10">
         <AppLogo variant="full" />
-        <p class="mt-3 text-lg font-medium text-mist-700 sm:text-xl dark:text-mist-300">
-          {{ t('app.slogan') }}
-        </p>
-        <h1 class="mt-8 text-2xl font-bold text-highlighted sm:mt-10 sm:text-3xl">
+        <h1 class="mt-6 text-2xl font-bold text-highlighted sm:mt-8 sm:text-3xl">
           {{ t('login.signInAs') }}
         </h1>
         <p class="mt-2 text-muted">
