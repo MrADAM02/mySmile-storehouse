@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Ebtisamaty (ابتسامتي) Dental Complex — clinic storehouse MVP demo",
+  "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "nuxt dev --port 3050",
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview --port 3050",
     "typecheck": "nuxi typecheck",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "deploy": "nuxt generate && wrangler deploy"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.164",
@@ -30,6 +32,7 @@
     "@types/node": "^24.19.4",
     "@vite-pwa/assets-generator": "^2.0.0",
     "typescript": "~6.0.3",
-    "vue-tsc": "^3.4.0"
+    "vue-tsc": "^3.4.0",
+    "wrangler": "^4.171.1"
   }
 }

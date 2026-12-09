@@ -42,26 +42,20 @@ Nuxt DevTools are opt-in: `NUXT_DEVTOOLS=true pnpm dev`.
 `pnpm generate` produces a plain static site in `.output/public`. No server runtime is needed.
 
 Because the app is a single-page app, unknown paths such as `/items/<id>` must be served the app
-shell. `public/_redirects` (copied into the output) does that:
+shell (`index.html` / `200.html`) with status 200.
 
-```
-/*    /200.html   200
-```
+**Cloudflare Workers** (configured in `wrangler.jsonc`)
 
-**Netlify**
+- Connect the GitHub repo: *Workers & Pages → Create → Import a repository*.
+- Project name: `ebtisamaty-storehouse` (must match `name` in `wrangler.jsonc`).
+- Build command: `pnpm run generate`
+- Deploy command: `npx wrangler deploy`
+- Node and pnpm versions come from `.node-version` and `packageManager` in `package.json`.
+- `wrangler.jsonc` serves `.output/public` as static assets with the single-page-app fallback.
+- From your own machine instead: `pnpm run deploy` (asks you to log in to Cloudflare the first time).
 
-- Build command: `pnpm generate`
-- Publish directory: `.output/public`
-- Environment: `NODE_VERSION=24`
-- `_redirects` is picked up automatically.
-
-**Cloudflare Pages**
-
-- Framework preset: *None*
-- Build command: `pnpm generate`
-- Build output directory: `.output/public`
-- Environment variable: `NODE_VERSION=24`
-- Pages reads the same `_redirects` file.
+**Netlify** (configured in `netlify.toml`): connect the repo; build command, publish directory,
+Node version and the SPA fallback are read from that file.
 
 **Any other static host:** serve `.output/public` and rewrite unknown paths to `/200.html` with status 200.
 

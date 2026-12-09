@@ -1,0 +1,14 @@
+// Cloudflare Workers deploy: the app is a static SPA (`pnpm run generate` → .output/public),
+// served as Worker static assets — no server code.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ebtisamaty-storehouse",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".output/public",
+    // Routes are /login, /items… (no trailing slash): serve login/index.html at /login directly.
+    "html_handling": "drop-trailing-slash",
+    // Unknown paths (deep links like /items/123) get index.html; the Vue router takes over.
+    "not_found_handling": "single-page-application"
+  }
+}

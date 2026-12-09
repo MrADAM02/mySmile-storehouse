@@ -1,0 +1,13 @@
+# Netlify (alternative host). Cloudflare Workers uses wrangler.jsonc instead.
+[build]
+  command = "pnpm generate"
+  publish = ".output/public"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# SPA fallback: unknown paths (deep links) get the app shell.
+[[redirects]]
+  from = "/*"
+  to = "/200.html"
+  status = 200
