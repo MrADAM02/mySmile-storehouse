@@ -9,7 +9,7 @@ export const CLINIC = {
   addressAr:
     "الرياض - حي الملقا - شارع الأمير تركي بن عبدالعزيز الأول - مقابل مركز صحي الملقا",
   addressEn:
-    "Riyadh - Al-Malaqah District - Prince Turki bin Abdulaziz First Street - Next to Al-Malaqah Health Center",
+    "Riyadh - Al-Malqa District - Prince Turki bin Abdulaziz First Street - Facing Al-Malqa Health Center",
   phone: "+966 55 555 5555",
   email: "info@ebtisamaty.sa",
   /** Saudi VAT registration number (15 digits). */

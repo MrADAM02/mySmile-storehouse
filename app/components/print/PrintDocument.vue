@@ -66,7 +66,7 @@ useHead({ title: computed(() => [props.title, props.number].filter(Boolean).join
       class="print-sheet relative mx-auto my-3 w-full max-w-[210mm] bg-white px-5 py-6 text-[13px] leading-relaxed text-gray-900 shadow-lg ring-1 ring-black/5 sm:my-5 sm:min-h-[297mm] sm:px-[12mm] sm:py-[12mm] print:m-0 print:min-h-0 print:max-w-none print:p-0 print:shadow-none print:ring-0"
     >
       <div v-if="props.watermark" class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
-        <span class="-rotate-[28deg] whitespace-nowrap text-5xl font-black tracking-wide text-red-600/15 sm:text-7xl">{{ props.watermark }}</span>
+        <span class="-rotate-28 whitespace-nowrap text-5xl font-black tracking-wide text-red-600/15 sm:text-7xl">{{ props.watermark }}</span>
       </div>
 
       <!-- Header -->
