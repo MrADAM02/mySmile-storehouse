@@ -163,3 +163,27 @@ html[dir='rtl'] :is(
 .tabs-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* Printable documents (issue slips, purchase orders): A4, no app chrome, colours kept. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* Toasts and other overlays must never end up on paper. */
+  [data-slot='viewport'],
+  [role='region'][aria-label] {
+    display: none !important;
+  }
+}
+.print-sheet {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.print-sheet tr {
+  break-inside: avoid;
+}

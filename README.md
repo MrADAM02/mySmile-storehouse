@@ -81,6 +81,18 @@ The app opens full-screen. After the first visit it works offline: every page, i
 precached, and the data already lives in the browser. A new deploy updates the app automatically on
 the next visit.
 
+## Printable documents
+
+- **Issue slip** (إذن صرف مواد): on an issued request (storekeeper and dentist), and in the toast
+  after a direct issue. It has signature lines for the receiver and the issuer.
+- **Purchase order** (أمر شراء): the *Print / PDF* button on any order (owner and storekeeper).
+  It shows subtotal, VAT and total, and has signature lines. Orders not yet approved carry a
+  "Not approved" watermark.
+
+Both are A4 and bilingual, and print in the current language. To send one as a file, choose
+*Save as PDF* in the print dialog. The clinic's address, phone, VAT and CR numbers on the letterhead
+come from `app/utils/clinic.ts`. Blank fields are left off, so fill them in before the demo.
+
 ## Demo data
 
 - Demo data loads on the first visit. It is generated from a fixed seed, so every reset gives the same

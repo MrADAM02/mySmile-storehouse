@@ -6,6 +6,8 @@ import type {
   IssueCommand,
   IssueRequest,
   IssueRequestQuery,
+  IssueSlipDto,
+  IssueSlipLine,
   ReturnCommand,
   StockMovement,
 } from '~/types'
@@ -42,6 +44,46 @@ export const issuesService = {
       const req = readDb().issueRequests.find(r => r.id === id)
       if (!req || (user.role === 'dentist' && req.dentistId !== user.id)) throw notFound('issueRequest')
       return req
+    })
+  },
+
+  /**
+   * GET /api/issues/{referenceId}/slip — printable record of one hand-over: the issue movements of a
+   * request or a direct issue, grouped per item and lot. Dentists may only open their own.
+   */
+  getIssueSlip(referenceId: Id): Promise<IssueSlipDto> {
+    return simulate(() => {
+      const user = currentUser()
+      const db = readDb()
+      const moves = db.movements.filter(m => m.type === 'issue' && m.referenceId === referenceId)
+      const first = moves[0]
+      if (!first || (user.role === 'dentist' && first.dentistId !== user.id)) throw notFound('issueSlip')
+      const req = db.issueRequests.find(r => r.id === referenceId)
+      const batches = new Map(db.batches.map(b => [b.id, b]))
+
+      // Request lines keep the dentist's order; direct issues keep the order they were entered.
+      const order = req ? req.lines.map(l => l.itemId) : [...new Set(moves.map(m => m.itemId))]
+      const lines = new Map<string, IssueSlipLine>()
+      for (const m of moves) {
+        const key = `${m.itemId}|${m.batchId ?? ''}`
+        const batch = m.batchId ? batches.get(m.batchId) : undefined
+        const line = lines.get(key) ?? { itemId: m.itemId, batchId: m.batchId, lotNumber: batch?.lotNumber ?? null, expiryDate: batch?.expiryDate ?? null, quantity: 0 }
+        line.quantity += -m.quantity
+        lines.set(key, line)
+      }
+      return {
+        referenceId,
+        kind: req ? 'request' : 'direct',
+        number: req?.number ?? `DI-${referenceId.slice(0, 8).toUpperCase()}`,
+        dentistId: first.dentistId!,
+        issuedBy: first.userId,
+        issuedAt: first.createdAt,
+        requestedAt: req?.requestedAt ?? null,
+        note: req?.note || first.note,
+        lines: [...lines.values()]
+          .filter(l => l.quantity > 0)
+          .sort((a, b) => order.indexOf(a.itemId) - order.indexOf(b.itemId) || (a.expiryDate ?? '').localeCompare(b.expiryDate ?? '')),
+      }
     })
   },
 

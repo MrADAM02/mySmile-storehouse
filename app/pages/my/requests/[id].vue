@@ -79,6 +79,9 @@ async function cancel() {
 
 <template>
   <AppPage :title="req?.number ?? t('nav.myRequests')" back="/my/requests">
+    <template v-if="req?.status === 'issued'" #actions>
+      <UButton :to="`/print/issue/${req.id}`" color="neutral" variant="ghost" icon="i-lucide-printer" :aria-label="t('print.printSlip')" />
+    </template>
     <UEmpty
       v-if="error"
       icon="i-lucide-file-x"

@@ -1,3 +1,4 @@
+import type { ButtonProps } from '@nuxt/ui'
 import { isApiError } from '~/services/_client'
 
 /** Toast helpers; errors from the service layer are translated by their `code`. */
@@ -6,8 +7,9 @@ export function useNotify() {
   const { t, te } = useI18n()
 
   return {
-    success(title: string, description?: string) {
-      toast.add({ title, description, color: 'success', icon: 'i-lucide-circle-check' })
+    /** `actions`: buttons inside the toast, e.g. "Print slip" right after an issue. */
+    success(title: string, description?: string, actions?: ButtonProps[]) {
+      toast.add({ title, description, color: 'success', icon: 'i-lucide-circle-check', actions, duration: actions?.length ? 10000 : undefined })
     },
     warning(title: string, description?: string) {
       toast.add({ title, description, color: 'warning', icon: 'i-lucide-triangle-alert' })

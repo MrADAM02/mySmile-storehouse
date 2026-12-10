@@ -90,6 +90,7 @@ async function decide(kind: 'approve' | 'reject') {
 <template>
   <AppPage :title="po?.number ?? t('nav.purchaseOrders')" back="/purchase-orders" :read-only="isReadOnly">
     <template v-if="po" #actions>
+      <UButton :to="`/print/po/${id}`" color="neutral" variant="outline" icon="i-lucide-printer" :label="t('print.print')" :aria-label="t('print.print')" :ui="{ label: 'hidden sm:inline' }" />
       <UButton v-if="canEdit" :to="`/purchase-orders/${id}/edit`" color="neutral" variant="outline" icon="i-lucide-pencil" :label="t('common.edit')" class="hidden sm:inline-flex" />
       <UButton v-if="canReceive" :to="`/purchase-orders/${id}/receive`" icon="i-lucide-package-plus" :label="t('purchaseOrders.receive')" />
     </template>
