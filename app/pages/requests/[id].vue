@@ -160,6 +160,9 @@ async function openReturn(line: IssueRequestLine) {
 
 <template>
   <AppPage :title="req?.number ?? t('nav.requests')" back="/requests" :read-only="isReadOnly">
+    <template v-if="req?.status === 'issued'" #actions>
+      <UButton :to="`/print/issue/${id}`" color="neutral" variant="outline" icon="i-lucide-printer" :label="t('print.printSlip')" :aria-label="t('print.printSlip')" :ui="{ label: 'hidden sm:inline' }" />
+    </template>
     <UEmpty
       v-if="error"
       icon="i-lucide-file-x"

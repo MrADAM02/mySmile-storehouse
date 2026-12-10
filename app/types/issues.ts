@@ -60,3 +60,26 @@ export interface ReturnCommand {
   note: string
   issueRequestId?: Id
 }
+
+/** One printable issue slip: everything handed over in one issue (request or direct). */
+export interface IssueSlipDto {
+  /** Issue request id, or the direct issue's reference id. */
+  referenceId: Id
+  kind: 'request' | 'direct'
+  /** "REQ-2026-0142", or "DI-…" for a direct issue. */
+  number: string
+  dentistId: Id
+  issuedBy: Id
+  issuedAt: IsoDate
+  requestedAt: IsoDate | null
+  note: string
+  lines: IssueSlipLine[]
+}
+
+export interface IssueSlipLine {
+  itemId: Id
+  batchId: Id | null
+  lotNumber: string | null
+  expiryDate: string | null
+  quantity: number
+}

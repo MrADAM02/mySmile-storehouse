@@ -72,14 +72,19 @@ async function submit() {
   if (!canSubmit.value || !dentistId.value) return
   submitting.value = true
   try {
-    await issuesService.directIssue({
+    const movements = await issuesService.directIssue({
       dentistId: dentistId.value,
       note: note.value,
       lines: lines.value
         .map(l => ({ itemId: l.item.id, allocations: l.allocations.filter(a => a.quantity > 0) }))
         .filter(l => l.allocations.length > 0),
     })
-    notify.success(t('directIssue.done', { n: fmt.number(totalQty.value), name: ln(lookups.user(dentistId.value)) }))
+    const slipId = movements[0]?.referenceId
+    notify.success(
+      t('directIssue.done', { n: fmt.number(totalQty.value), name: ln(lookups.user(dentistId.value)) }),
+      undefined,
+      slipId ? [{ label: t('print.printSlip'), icon: 'i-lucide-printer', color: 'neutral', variant: 'outline', to: `/print/issue/${slipId}` }] : undefined,
+    )
     lines.value = []
     note.value = ''
     attempted.value = false
