@@ -4,6 +4,14 @@ import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
 /** Brand navy: sidebar, dark login, PWA theme colour, icon backgrounds. */
 const NAVY = '#00305A'
 
+/**
+ * Public site address, used for the absolute link-preview URLs (WhatsApp, Telegram, X need them).
+ * Override at build time with SITE_URL when moving to a custom domain.
+ */
+const SITE_URL = (process.env.SITE_URL ?? 'https://ebtisamaty-storehouse.ahmadon212.workers.dev').replace(/\/$/, '')
+const SHARE_TITLE = 'ابتسامتي | Ebtisamaty — مستودع العيادة'
+const SHARE_DESCRIPTION = 'مستودع مجمع ابتسامتي لطب الأسنان: المواد والطلبات والأجهزة والمشتريات · Ebtisamaty Dental Complex clinic storehouse'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
 
@@ -49,6 +57,25 @@ export default defineNuxtConfig({
         { name: 'description', content: 'مستودع مجمع ابتسامتي لطب الأسنان — Ebtisamaty Dental Complex storehouse' },
         { name: 'theme-color', content: NAVY },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        // Demo with sample data: keep it out of search results (link previews still work).
+        { name: 'robots', content: 'noindex, nofollow' },
+        // Link previews (WhatsApp, Telegram, Slack, X…). Static in the shell: crawlers don't run JS.
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'ابتسامتي | Ebtisamaty' },
+        { property: 'og:title', content: SHARE_TITLE },
+        { property: 'og:description', content: SHARE_DESCRIPTION },
+        { property: 'og:url', content: `${SITE_URL}/` },
+        { property: 'og:image', content: `${SITE_URL}/og-image.png` },
+        { property: 'og:image:type', content: 'image/png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: 'شعار ابتسامتي — Ebtisamaty Dental Complex' },
+        { property: 'og:locale', content: 'ar_SA' },
+        { property: 'og:locale:alternate', content: 'en_US' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: SHARE_TITLE },
+        { name: 'twitter:description', content: SHARE_DESCRIPTION },
+        { name: 'twitter:image', content: `${SITE_URL}/og-image.png` },
       ],
       // Static in the SPA shell so the PWA is installable before any JS runs.
       link: [
