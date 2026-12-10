@@ -17,8 +17,12 @@ const { data: pending } = useAsyncData(
 )
 
 type ExpiryTab = 'expired' | 'd30' | 'd60' | 'd90'
-const expiryTab = ref<ExpiryTab>('d30')
-const expiryTabs = computed(() => (['expired', 'd30', 'd60', 'd90'] as ExpiryTab[]).map(k => ({
+const EXPIRY_TABS: ExpiryTab[] = ['expired', 'd30', 'd60', 'd90']
+const route = useRoute()
+/** `?expiry=d30` (e.g. from a notification) picks the tab; otherwise the most urgent non-empty one. */
+const requestedExpiryTab = computed(() => EXPIRY_TABS.find(k => k === route.query.expiry))
+const expiryTab = ref<ExpiryTab>(requestedExpiryTab.value ?? 'd30')
+const expiryTabs = computed(() => EXPIRY_TABS.map(k => ({
   label: t(`dashboard.expiryTabs.${k}`),
   value: k,
   badge: props.summary ? fmt.number(props.summary.expiring[k].length) : undefined,
@@ -26,7 +30,7 @@ const expiryTabs = computed(() => (['expired', 'd30', 'd60', 'd90'] as ExpiryTab
 // Open on the most urgent non-empty bucket.
 watch(() => props.summary, (s) => {
   if (!s) return
-  expiryTab.value = s.expiring.expired.length ? 'expired' : 'd30'
+  expiryTab.value = requestedExpiryTab.value ?? (s.expiring.expired.length ? 'expired' : 'd30')
 }, { immediate: true })
 const expiryRows = computed<BatchDto[]>(() => props.summary?.expiring[expiryTab.value] ?? [])
 

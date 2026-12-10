@@ -42,7 +42,7 @@ async function act(key: string, fn: () => Promise<unknown>, success: string) {
   try {
     await fn()
     notify.success(success)
-    await Promise.all([refresh(), refreshNuxtData(PENDING_APPROVALS_KEY)])
+    await Promise.all([refresh(), refreshNuxtData([PENDING_APPROVALS_KEY, NOTIFICATIONS_KEY])])
   }
   catch (e) {
     notify.error(e)
@@ -60,7 +60,7 @@ async function submit() {
       t(updated.status === 'pending_approval' ? 'purchaseOrders.submittedForApproval' : 'purchaseOrders.autoApproved', { number: updated.number }),
       updated.status === 'pending_approval' ? t('purchaseOrders.submittedForApprovalDesc') : undefined,
     )
-    await Promise.all([refresh(), refreshNuxtData(PENDING_APPROVALS_KEY)])
+    await Promise.all([refresh(), refreshNuxtData([PENDING_APPROVALS_KEY, NOTIFICATIONS_KEY])])
   }
   catch (e) {
     notify.error(e)

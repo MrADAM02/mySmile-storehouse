@@ -960,5 +960,30 @@
     "notApproved": "Not approved",
     "printSlip": "Print issue slip",
     "notFoundSlip": "Nothing was issued for this record"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "labelUnread": "Notifications, {n} unread | Notifications, {n} unread",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "empty": "You're all caught up",
+    "emptyHint": "New requests, approvals and stock alerts will show up here.",
+    "requestNew": "New request {number}",
+    "lines": "{n} item | {n} items",
+    "request_approved": "Request {number} was approved",
+    "request_approvedHint": "The storekeeper is preparing it.",
+    "request_issued": "Request {number} was issued",
+    "request_issuedHint": "The items were issued to you.",
+    "request_rejected": "Request {number} was rejected",
+    "poAwaiting": "Purchase order {number} awaits your approval",
+    "po_approved": "Purchase order {number} was approved",
+    "po_approvedHint": "Ready to send to the supplier.",
+    "po_rejected": "Purchase order {number} was rejected",
+    "stockOut": "{n} item is out of stock | {n} items are out of stock",
+    "stockOutHint": "Reorder before dentists ask for them.",
+    "stockLowHint": "Time to reorder.",
+    "overdueHint": "Follow up with the dentists holding them.",
+    "returnEquipment": "Please return {name}",
+    "wasDue": "{tag} · was due {date}"
   }
 }

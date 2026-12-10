@@ -78,7 +78,7 @@ async function save(submit: boolean) {
         t(po.status === 'pending_approval' ? 'purchaseOrders.submittedForApproval' : 'purchaseOrders.autoApproved', { number: po.number }),
         po.status === 'pending_approval' ? t('purchaseOrders.submittedForApprovalDesc') : undefined,
       )
-      await refreshNuxtData(PENDING_APPROVALS_KEY)
+      await refreshNuxtData([PENDING_APPROVALS_KEY, NOTIFICATIONS_KEY])
     }
     else {
       notify.success(t('purchaseOrders.draftSaved', { number: po.number }))
