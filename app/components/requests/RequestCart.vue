@@ -28,6 +28,7 @@ const lines = computed(() => draft.lines.map(l => ({ ...l, item: itemMap.value.g
 
     <ul v-else class="divide-y divide-default">
       <li v-for="l in lines" :key="l.itemId" class="flex items-center gap-3 py-2.5">
+        <ItemThumb :item="l.item" size="xs" />
         <div class="min-w-0 flex-1">
           <p class="text-sm font-medium text-highlighted">
             {{ l.item ? ln(l.item) : '…' }}

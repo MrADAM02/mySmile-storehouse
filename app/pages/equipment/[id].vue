@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EquipmentCheckout } from '~/types'
 import { STATUS_STYLES } from '~/utils/constants'
+import EquipmentUnitFormModal from '~/components/equipment/EquipmentUnitFormModal.vue'
 
 definePageMeta({ roles: ['owner', 'storekeeper'] })
 
@@ -10,7 +11,7 @@ const { t } = useI18n()
 const { ln } = useLocalized()
 const fmt = useFormat()
 const lookups = useLookups()
-const { isReadOnly } = usePermissions()
+const { can, isReadOnly } = usePermissions()
 const actions = useEquipmentActions()
 
 const { data: unit, status, error, refresh } = useAsyncData(`equipment:${id}`, () => equipmentService.getEquipmentUnitById(id))
@@ -24,7 +25,25 @@ const item = computed(() => lookups.item(unit.value?.itemId))
 const current = computed(() => checkouts.value.find(c => c.id === unit.value?.currentCheckoutId))
 const history = computed(() => [...checkouts.value].sort((a, b) => b.checkedOutAt.localeCompare(a.checkedOutAt)))
 const primary = computed(() => (unit.value ? actions.primaryAction(unit.value) : null))
-const more = computed(() => (unit.value ? actions.moreActions(unit.value, afterChange) : []))
+// Grouped menu: edit details, then the manual status changes.
+const more = computed(() => {
+  if (!unit.value) return []
+  const edit = can('items.manage') ? [{ label: t('equipment.editUnit'), icon: 'i-lucide-pencil', onSelect: editUnit }] : []
+  return [edit, actions.moreActions(unit.value, afterChange)].filter(group => group.length > 0)
+})
+
+const unitModal = useOverlay().create(EquipmentUnitFormModal)
+async function editUnit() {
+  if (!unit.value) return
+  const result = await unitModal.open({ itemId: unit.value.itemId, unit: unit.value }).result
+  if (result?.action === 'deleted') {
+    await refreshNuxtData()
+    await navigateTo('/equipment', { replace: true })
+  }
+  else if (result) {
+    await refreshNuxtData()
+  }
+}
 
 const running = ref(false)
 async function refreshAll() {
@@ -77,9 +96,7 @@ const wasLate = (c: EquipmentCheckout) => new Date(c.returnedAt ?? Date.now()).g
     <div v-else-if="unit" class="space-y-6">
       <UCard>
         <div class="flex flex-wrap items-start gap-4">
-          <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-elevated text-muted">
-            <UIcon name="i-lucide-stethoscope" class="size-6" />
-          </div>
+          <ItemThumb :item="item" size="lg" />
           <div class="min-w-0 flex-1 basis-48">
             <NuxtLink v-if="item" :to="`/items/${item.id}`" class="text-lg font-semibold text-highlighted hover:underline">
               {{ ln(item) }}

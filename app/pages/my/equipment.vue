@@ -55,9 +55,7 @@ const wasLate = (c: EquipmentCheckout) => !!c.returnedAt && new Date(c.returnedA
         <ul v-else class="space-y-3">
           <li v-for="u in held" :key="u.id" class="rounded-lg border p-4" :class="u.isOverdue ? 'border-error/50 bg-error/5' : 'border-default'">
             <div class="flex items-start gap-3">
-              <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-elevated text-muted">
-                <UIcon name="i-lucide-stethoscope" class="size-5" />
-              </div>
+              <ItemThumb :item="lookups.item(u.itemId)" size="sm" />
               <div class="min-w-0 flex-1">
                 <p class="font-medium text-highlighted">
                   {{ ln(lookups.item(u.itemId)) }}

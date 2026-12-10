@@ -125,6 +125,7 @@ const s = computed(() => props.summary)
         <ul v-else class="divide-y divide-default">
           <li v-for="item in s.lowStockItems" :key="item.id">
             <NuxtLink :to="`/items/${item.id}`" class="flex items-center gap-3 px-4 py-3 hover:bg-elevated/50">
+              <ItemThumb :item="item" size="sm" />
               <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-medium text-highlighted">
                   {{ ln(item) }}
@@ -162,6 +163,7 @@ const s = computed(() => props.summary)
         <UEmpty v-else-if="expiryRows.length === 0" icon="i-lucide-calendar-check" :title="t('dashboard.noExpiring')" variant="naked" class="py-8" />
         <ul v-else class="max-h-80 divide-y divide-default overflow-y-auto">
           <li v-for="b in expiryRows" :key="b.id" class="flex items-center gap-3 px-4 py-3">
+            <ItemThumb :item="lookups.item(b.itemId)" size="sm" />
             <div class="min-w-0 flex-1">
               <NuxtLink :to="`/items/${b.itemId}`" class="block truncate text-sm font-medium text-highlighted hover:underline">
                 {{ ln(lookups.item(b.itemId)) }}

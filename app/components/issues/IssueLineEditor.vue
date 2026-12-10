@@ -43,6 +43,7 @@ function toggleManual() {
 <template>
   <div class="rounded-lg border p-3 sm:p-4" :class="error ? 'border-error/50 bg-error/5' : 'border-default'">
     <div class="flex items-start gap-3">
+      <ItemThumb :item="line.item" size="sm" />
       <div class="min-w-0 flex-1">
         <p class="font-medium text-highlighted">
           {{ ln(line.item) }}

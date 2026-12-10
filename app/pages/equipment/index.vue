@@ -89,9 +89,7 @@ const afterChange = (changed: boolean) => changed && refresh()
     <ul v-else class="divide-y divide-default rounded-lg border border-default">
       <li v-for="u in filtered" :key="u.id" class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-4" :class="u.isOverdue ? 'bg-error/5' : ''">
         <NuxtLink :to="`/equipment/${u.id}`" class="flex min-w-0 grow basis-full items-center gap-3 sm:basis-0">
-          <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-elevated text-muted">
-            <UIcon name="i-lucide-stethoscope" class="size-5" />
-          </div>
+          <ItemThumb :item="lookups.item(u.itemId)" size="sm" />
           <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-x-2 text-sm">
               <span class="font-medium text-highlighted">{{ ln(lookups.item(u.itemId)) }}</span>

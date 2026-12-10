@@ -6,6 +6,7 @@ export const PERMISSIONS = {
   'issue.direct': ['storekeeper'],
   'equipment.manage': ['storekeeper'],
   'stock.adjust': ['storekeeper'],
+  'items.manage': ['storekeeper'],
   'stock.receive': ['storekeeper'],
   'suppliers.manage': ['storekeeper'],
   'po.manage': ['storekeeper'],

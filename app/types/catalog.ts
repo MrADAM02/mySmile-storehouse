@@ -21,6 +21,8 @@ export interface ItemCategory extends Localized {
   id: Id
   /** Iconify name, e.g. "i-lucide-syringe". */
   icon: string
+  /** Picture shown for items of this category that have no photo of their own. */
+  illustration: string
 }
 
 export interface Item extends Localized {
@@ -35,6 +37,24 @@ export interface Item extends Localized {
   trackBatch: boolean
   trackExpiry: boolean
   isActive: boolean
+  /**
+   * Item photo, or null to show the category illustration. The real API returns an https URL;
+   * the mock returns `idb:` URLs that `mediaService.resolve()` turns into object URLs.
+   */
+  imageUrl: string | null
+}
+
+/** Create / update body for POST /api/items and PUT /api/items/{id}. */
+export interface ItemInput extends Localized {
+  sku: string
+  barcode: string
+  categoryId: Id
+  type: ItemType
+  unit: Unit
+  minStock: number
+  unitCost: Money
+  /** Batch + expiry tracking (both together; consumables only). */
+  trackBatch: boolean
 }
 
 export type StockLevel = 'ok' | 'low' | 'out'
@@ -55,3 +75,6 @@ export interface ItemQuery {
   type?: ItemType
   stockLevel?: StockLevel
 }
+
+/** What an item form does with the photo on save (UI state, not an API shape). */
+export type ImageChange = { kind: 'keep' } | { kind: 'new', blob: Blob } | { kind: 'remove' }

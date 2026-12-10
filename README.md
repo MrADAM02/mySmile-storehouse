@@ -88,6 +88,9 @@ the next visit.
 - **Settings → Reset demo data** (also in the user menu) restores the original state. Use it before each
   demo.
 - Data is per browser. Two devices do not share data until the real API exists.
+- Item photos are stored in the browser's IndexedDB (localStorage is too small for images). Items
+  without a photo show their category's illustration from `public/illustrations/`. A reset removes
+  uploaded photos too.
 
 The clinic in the demo:
 
@@ -104,14 +107,14 @@ at any time.
 
 | Role            | Home         | Can do                                                                                             |
 | --------------- | ------------ | -------------------------------------------------------------------------------------------------- |
-| **Storekeeper** | `/dashboard` | Issue requests (FEFO lots), direct issue, returns, equipment check-out/in, adjustments and write-offs, items, suppliers, purchase orders and receiving. |
+| **Storekeeper** | `/dashboard` | Issue requests (FEFO lots), direct issue, returns, equipment check-out/in, adjustments and write-offs, items (add, edit, photos) and equipment units, suppliers, purchase orders and receiving. |
 | **Owner**       | `/dashboard` | Approves purchase orders above **SAR 5,000 before VAT**. Sees reports, the dentist comparison and the movements log. Staff pages are read-only. |
 | **Dentist**     | `/my/request`| Requests materials, tracks their requests, sees the equipment they hold and their own consumption. |
 
 Every page declares the roles that may open it. Every service re-checks the role and rejects anything
 else with a 403, just as the API will.
 
-## 10-minute demo script
+## 12-minute demo script
 
 1. **Storekeeper → Dashboard.** Point out the pending requests, low-stock items, lots expiring within
    30 days, one expired lot still on the shelf, and one overdue handpiece.
@@ -130,7 +133,9 @@ else with a 403, just as the API will.
 8. **Reports.** Consumption by dentist and month, waste, stock value and purchasing, each with CSV export.
 9. **Switch role → a dentist** (on a phone, or a narrow window). Show *New request* (frequent items
    first), *My requests* with its status timeline, *My equipment* and *My consumption*.
-10. **Settings.** Switch Arabic/English, Western or Arabic-Indic digits, and light/dark theme.
+10. **Items → New item.** Take a photo with the phone camera, pick a category (the SKU is suggested),
+    save. For equipment, add its units on the item page; the next asset tag is suggested.
+11. **Settings.** Switch Arabic/English, Western or Arabic-Indic digits, and light/dark theme.
 
 ## Architecture
 
@@ -185,10 +190,11 @@ The DTOs in `app/types/` are the contract to implement on the .NET side.
 | Service      | Covers                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | `auth`       | Login options, sign in/out, current user, demo reset                                     |
-| `items`      | Catalogue with on-hand, stock level, value and nearest expiry; categories; lots           |
+| `items`      | Catalogue with on-hand, stock level, value and nearest expiry; create/edit/delete; photo upload; categories; lots |
 | `stock`      | Movements and the movements log, adjustments, lot write-off                               |
 | `issues`     | Requests (create, cancel, approve, issue, reject), FEFO suggestions, direct issue, returns |
-| `equipment`  | Units, check-out/check-in, status changes, loan history                                   |
+| `equipment`  | Units (add/edit/delete), check-out/check-in, status changes, loan history                 |
+| `media`      | Turns image URLs into displayable ones (mock: IndexedDB blobs; API: plain https URLs)     |
 | `suppliers`  | CRUD                                                                                      |
 | `purchasing` | Purchase orders (draft → approval → sent → received), goods receipts                      |
 | `reports`    | Dashboards, consumption, trends, top items, dentist comparison, usage alerts, stock value, waste, purchasing, "my consumption" |

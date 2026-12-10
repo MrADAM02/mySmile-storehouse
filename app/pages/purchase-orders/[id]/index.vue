@@ -258,12 +258,17 @@ async function decide(kind: 'approve' | 'reject') {
             <tbody class="divide-y divide-default">
               <tr v-for="l in po.lines" :key="l.id">
                 <td class="px-4 py-2.5">
-                  <NuxtLink :to="`/items/${l.itemId}`" class="font-medium text-highlighted hover:underline">
-                    {{ ln(lookups.item(l.itemId)) }}
-                  </NuxtLink>
-                  <p class="ltr-nums text-xs text-muted">
-                    {{ lookups.item(l.itemId)?.sku }}
-                  </p>
+                  <div class="flex items-center gap-3">
+                    <ItemThumb :item="lookups.item(l.itemId)" size="xs" />
+                    <div class="min-w-0">
+                      <NuxtLink :to="`/items/${l.itemId}`" class="font-medium text-highlighted hover:underline">
+                        {{ ln(lookups.item(l.itemId)) }}
+                      </NuxtLink>
+                      <p class="ltr-nums text-xs text-muted">
+                        {{ lookups.item(l.itemId)?.sku }}
+                      </p>
+                    </div>
+                  </div>
                 </td>
                 <td class="px-3 py-2.5 text-end tabular-nums">
                   {{ fmt.number(l.quantity) }}

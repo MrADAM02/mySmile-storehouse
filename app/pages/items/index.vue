@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ItemListDto, ItemType, StockLevel } from '~/types'
+import ItemFormModal from '~/components/items/ItemFormModal.vue'
 
 definePageMeta({ roles: ['owner', 'storekeeper'] })
 
@@ -8,7 +9,16 @@ const { ln } = useLocalized()
 const fmt = useFormat()
 const route = useRoute()
 const router = useRouter()
-const { isReadOnly } = usePermissions()
+const { can, isReadOnly } = usePermissions()
+const formModal = useOverlay().create(ItemFormModal)
+
+async function newItem() {
+  const result = await formModal.open({ categoryId: categoryId.value === 'all' ? undefined : categoryId.value }).result
+  if (result?.action === 'saved') {
+    await refreshNuxtData()
+    navigateTo(`/items/${result.item.id}`)
+  }
+}
 
 // Filters live in the URL so dashboard links (e.g. ?stock=low) and the back button work.
 const search = ref(String(route.query.q ?? ''))
@@ -80,6 +90,9 @@ function open(item: ItemListDto) {
 
 <template>
   <AppPage :title="t('nav.items')" :read-only="isReadOnly">
+    <template v-if="can('items.manage')" #actions>
+      <UButton icon="i-lucide-plus" :label="t('items.new')" @click="newItem" />
+    </template>
     <template #toolbar>
       <UDashboardToolbar class="flex-wrap gap-2 py-2" :ui="{ left: 'w-full flex-wrap sm:w-auto sm:flex-nowrap' }">
         <template #left>
@@ -120,14 +133,17 @@ function open(item: ItemListDto) {
         @select="(e: Event, row: { original: ItemListDto }) => { if (!(e.target as HTMLElement | null)?.closest('a')) open(row.original) }"
       >
         <template #name-cell="{ row }">
-          <div class="min-w-0">
-            <NuxtLink :to="`/items/${row.original.id}`" class="block truncate font-medium text-highlighted hover:underline focus-visible:underline focus-visible:outline-none">
-              {{ ln(row.original) }}
-            </NuxtLink>
-            <p class="text-xs text-muted">
-              <span class="ltr-nums">{{ row.original.sku }}</span>
-              <span v-if="row.original.trackBatch"> · {{ t('items.batchTracked') }}</span>
-            </p>
+          <div class="flex min-w-0 items-center gap-3">
+            <ItemThumb :item="row.original" size="sm" />
+            <div class="min-w-0">
+              <NuxtLink :to="`/items/${row.original.id}`" class="block truncate font-medium text-highlighted hover:underline focus-visible:underline focus-visible:outline-none">
+                {{ ln(row.original) }}
+              </NuxtLink>
+              <p class="text-xs text-muted">
+                <span class="ltr-nums">{{ row.original.sku }}</span>
+                <span v-if="row.original.trackBatch"> · {{ t('items.batchTracked') }}</span>
+              </p>
+            </div>
           </div>
         </template>
         <template #category-cell="{ row }">
@@ -163,9 +179,7 @@ function open(item: ItemListDto) {
       <ul class="divide-y divide-default rounded-lg border border-default md:hidden">
         <li v-for="item in items" :key="item.id">
           <NuxtLink :to="`/items/${item.id}`" class="flex items-center gap-3 px-3 py-3 active:bg-elevated">
-            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-elevated text-muted">
-              <UIcon :name="categoryMap.get(item.categoryId)?.icon ?? 'i-lucide-package'" class="size-4" />
-            </div>
+            <ItemThumb :item="item" size="md" />
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium text-highlighted">
                 {{ ln(item) }}
