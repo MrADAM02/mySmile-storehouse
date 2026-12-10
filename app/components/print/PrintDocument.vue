@@ -23,11 +23,15 @@ const { t, locale } = useI18n()
 const fmt = useFormat()
 
 const ar = computed(() => locale.value === 'ar')
-const clinicLines = computed(() => [
-  ar.value ? CLINIC.addressAr : CLINIC.addressEn,
-  [CLINIC.phone, CLINIC.email].filter(Boolean).join(' · '),
-  [CLINIC.vatNumber && `${t('print.vatNo')} ${CLINIC.vatNumber}`, CLINIC.crNumber && `${t('print.crNo')} ${CLINIC.crNumber}`].filter(Boolean).join(' · '),
-].filter(Boolean))
+/** A letterhead segment: plain text in the page's direction, or a left-to-right value (phone, e-mail, numbers) with an optional label. */
+interface LetterheadPart { text?: string, label?: string, value?: string }
+const clinicLines = computed(() => ([
+  [{ text: ar.value ? CLINIC.addressAr : CLINIC.addressEn }],
+  [{ value: CLINIC.phone }, { value: CLINIC.email }],
+  [{ label: t('print.vatNo'), value: CLINIC.vatNumber }, { label: t('print.crNo'), value: CLINIC.crNumber }],
+] as LetterheadPart[][])
+  .map(line => line.filter(part => part.text || part.value))
+  .filter(line => line.length > 0))
 
 const printedAt = ref(fmt.dateTime(new Date()))
 function print() {
@@ -66,8 +70,8 @@ useHead({ title: computed(() => [props.title, props.number].filter(Boolean).join
       </div>
 
       <!-- Header -->
-      <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-navy-900 pb-4">
-        <div class="flex min-w-0 items-center gap-3">
+      <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 border-b-2 border-navy-900 pb-4 sm:flex-nowrap print:flex-nowrap">
+        <div class="flex min-w-0 flex-1 items-center gap-3">
           <img src="/brand/logo-wordmark.svg" alt="" class="h-11 w-auto shrink-0">
           <div class="min-w-0 border-s border-gray-200 ps-3">
             <p class="font-semibold text-navy-900">
@@ -76,12 +80,18 @@ useHead({ title: computed(() => [props.title, props.number].filter(Boolean).join
             <p class="text-xs text-gray-500">
               {{ ar ? CLINIC.nameEn : CLINIC.nameAr }}
             </p>
-            <p v-for="line in clinicLines" :key="line" class="text-xs text-gray-500">
-              {{ line }}
+            <p v-for="(line, i) in clinicLines" :key="i" class="text-[11px] leading-snug text-gray-500">
+              <template v-for="(part, j) in line" :key="j">
+                <span v-if="j > 0"> · </span>
+                <template v-if="part.text">{{ part.text }}</template>
+                <template v-else>
+                  <span v-if="part.label" class="me-1">{{ part.label }}</span><bdi dir="ltr" class="ltr-nums">{{ part.value }}</bdi>
+                </template>
+              </template>
             </p>
           </div>
         </div>
-        <div class="text-end">
+        <div class="shrink-0 text-end">
           <h1 class="text-xl font-bold text-navy-900">
             {{ props.title }}
           </h1>
