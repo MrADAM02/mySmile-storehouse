@@ -57,6 +57,13 @@ shell (`index.html` / `200.html`) with status 200.
 **Netlify** (configured in `netlify.toml`): connect the repo; build command, publish directory,
 Node version and the SPA fallback are read from that file.
 
+**Link preview and custom domain:** links shared on WhatsApp, Telegram and similar apps show
+`public/og-image.png` with the clinic name. The preview tags need the site's full address, which
+defaults to the `workers.dev` address. After moving to your own domain, set the build environment
+variable `SITE_URL` (for example `https://store.ebtisamaty.sa`) and redeploy. The site is marked
+`noindex` because it holds demo data; remove that meta tag in `nuxt.config.ts` when it goes live
+with real data.
+
 **Any other static host:** serve `.output/public` and rewrite unknown paths to `/200.html` with status 200.
 
 After the first deploy, open a deep link directly (for example a request or item detail page) and
