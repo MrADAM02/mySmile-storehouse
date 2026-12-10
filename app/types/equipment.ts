@@ -15,6 +15,14 @@ export interface EquipmentUnit {
   notes: string
 }
 
+/** Create / update body for POST /api/equipment/units and PUT /api/equipment/units/{id}. */
+export interface EquipmentUnitInput {
+  itemId: Id
+  serialNumber: string
+  assetTag: string
+  notes: string
+}
+
 export interface EquipmentUnitDto extends EquipmentUnit {
   dueAt: IsoDate | null
   isOverdue: boolean

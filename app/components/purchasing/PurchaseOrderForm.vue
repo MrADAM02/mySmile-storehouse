@@ -166,16 +166,19 @@ async function save(submit: boolean) {
         />
         <ul v-else class="divide-y divide-default rounded-lg border border-default">
           <li v-for="(l, i) in lines" :key="l.itemId" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3 sm:flex">
-            <div class="col-span-2 min-w-0 sm:flex-1">
-              <p class="text-sm font-medium text-highlighted">
-                {{ ln(itemMap.get(l.itemId)) }}
-              </p>
-              <p class="text-xs text-muted">
-                <span class="ltr-nums">{{ itemMap.get(l.itemId)?.sku }}</span>
-                · {{ t('items.onHand') }} {{ fmt.number(itemMap.get(l.itemId)?.onHand ?? 0) }}
-                / {{ t('items.min') }} {{ fmt.number(itemMap.get(l.itemId)?.minStock ?? 0) }}
-                <StatusBadge v-if="itemMap.get(l.itemId) && itemMap.get(l.itemId)!.stockLevel !== 'ok'" kind="stock" :value="itemMap.get(l.itemId)!.stockLevel" size="xs" class="ms-1" />
-              </p>
+            <div class="col-span-2 flex min-w-0 items-center gap-3 sm:flex-1">
+              <ItemThumb :item="itemMap.get(l.itemId)" size="sm" />
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-highlighted">
+                  {{ ln(itemMap.get(l.itemId)) }}
+                </p>
+                <p class="text-xs text-muted">
+                  <span class="ltr-nums">{{ itemMap.get(l.itemId)?.sku }}</span>
+                  · {{ t('items.onHand') }} {{ fmt.number(itemMap.get(l.itemId)?.onHand ?? 0) }}
+                  / {{ t('items.min') }} {{ fmt.number(itemMap.get(l.itemId)?.minStock ?? 0) }}
+                  <StatusBadge v-if="itemMap.get(l.itemId) && itemMap.get(l.itemId)!.stockLevel !== 'ok'" kind="stock" :value="itemMap.get(l.itemId)!.stockLevel" size="xs" class="ms-1" />
+                </p>
+              </div>
             </div>
             <div class="flex items-center gap-2">
               <UFormField :label="t('purchaseOrders.qty')" :ui="{ label: 'text-xs' }">

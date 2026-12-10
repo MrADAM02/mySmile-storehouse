@@ -9,6 +9,9 @@ export function useNotify() {
     success(title: string, description?: string) {
       toast.add({ title, description, color: 'success', icon: 'i-lucide-circle-check' })
     },
+    warning(title: string, description?: string) {
+      toast.add({ title, description, color: 'warning', icon: 'i-lucide-triangle-alert' })
+    },
     info(title: string, description?: string) {
       toast.add({ title, description, color: 'info', icon: 'i-lucide-info' })
     },

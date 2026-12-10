@@ -2,6 +2,7 @@ import type { LoginOptions, Role, User } from '~/types'
 import { reseed } from '~/mocks/bootstrap'
 import { useSessionStore } from '~/stores/session.store'
 import { ApiError, currentUser, notFound, readDb, simulate } from './_client'
+import { mediaService } from './media.service'
 
 /**
  * Fake authentication. Later: POST /api/auth/login → { user, accessToken }.
@@ -52,6 +53,7 @@ export const authService = {
     const session = useSessionStore()
     const previous = session.user
     await simulate(() => reseed())
+    mediaService.reset()
     if (previous) {
       const same = readDb().users.find(u => u.role === previous.role && u.nameEn === previous.nameEn)
       if (same) session.setUser({ ...same })

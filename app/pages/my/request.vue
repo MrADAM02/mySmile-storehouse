@@ -156,6 +156,7 @@ async function submit() {
         />
         <ul v-else class="divide-y divide-default rounded-lg border border-default">
           <li v-for="i in filtered" :key="i.id" class="flex items-center gap-3 px-3 py-2.5 sm:px-4" :class="draft.qtyOf(i.id) ? 'bg-primary/5' : ''">
+            <ItemThumb :item="i" size="sm" />
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-highlighted">
                 {{ ln(i) }}

@@ -189,7 +189,7 @@ export interface SeedCatalog {
 export function buildCatalog(rng: Rng): SeedCatalog {
   const categoryByKey = {} as Record<CategoryKey, ItemCategory>
   const categories = CATEGORY_DEFS.map(({ key, ...d }) => {
-    const c: ItemCategory = { id: rng.uuid(), ...d }
+    const c: ItemCategory = { id: rng.uuid(), ...d, illustration: `/illustrations/${key}.svg` }
     categoryByKey[key] = c
     return c
   })
@@ -214,6 +214,7 @@ export function buildCatalog(rng: Rng): SeedCatalog {
       trackBatch: !!d.batch,
       trackExpiry: !!d.batch,
       isActive: true,
+      imageUrl: null,
     }
     items.push(item)
     itemBySku.set(d.sku, item)
@@ -235,6 +236,7 @@ export function buildCatalog(rng: Rng): SeedCatalog {
       trackBatch: false,
       trackExpiry: false,
       isActive: true,
+      imageUrl: null,
     }
     items.push(item)
     itemBySku.set(d.sku, item)

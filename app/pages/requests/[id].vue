@@ -302,6 +302,7 @@ async function openReturn(line: IssueRequestLine) {
         </h2>
         <ul class="divide-y divide-default rounded-lg border border-default">
           <li v-for="line in req.lines" :key="line.id" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <ItemThumb :item="lookups.item(line.itemId)" size="sm" />
             <div class="min-w-0 flex-1">
               <p class="font-medium text-highlighted">
                 {{ ln(lookups.item(line.itemId)) }}

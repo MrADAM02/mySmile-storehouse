@@ -23,7 +23,7 @@ export const MAX_REQUEST_QTY = 500
 export const MOCK_LATENCY = { min: 200, max: 400 } as const
 
 /** Bump when the seed shape changes → clients reseed automatically. */
-export const SEED_VERSION = 1
+export const SEED_VERSION = 2
 
 export const CURRENCY = 'SAR'
 

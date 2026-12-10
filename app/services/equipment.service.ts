@@ -6,10 +6,13 @@ import type {
   EquipmentCheckoutDto,
   EquipmentQuery,
   EquipmentStatus,
+  EquipmentUnit,
   EquipmentUnitDto,
+  EquipmentUnitInput,
   Id,
   ReturnCondition,
 } from '~/types'
+import type { DbState } from '~/mocks/db.store'
 import { toEquipmentUnitDto } from '~/mocks/ledger'
 import { ApiError, currentUser, matchesSearch, newId, notFound, nowIso, readDb, requireRole, simulate, writeDb } from './_client'
 
@@ -125,6 +128,56 @@ export const equipmentService = {
     })
   },
 
+  /** GET /api/equipment/units/next-tag?itemId= — suggestion for the add-unit form. */
+  getNextAssetTag(itemId: Id): Promise<string> {
+    return simulate(() => {
+      requireRole('storekeeper')
+      return nextAssetTag(readDb(), itemId)
+    })
+  },
+
+  /** POST /api/equipment/units — register a new physical unit of an equipment model. */
+  createUnit(input: EquipmentUnitInput): Promise<EquipmentUnit> {
+    return simulate(() => {
+      requireRole('storekeeper')
+      const clean = validateUnit(input, readDb())
+      const unit: EquipmentUnit = { id: newId(), ...clean, status: 'available', currentHolderId: null, currentCheckoutId: null }
+      writeDb(d => d.equipmentUnits.push(unit))
+      return unit
+    })
+  },
+
+  /** PUT /api/equipment/units/{id} — serial, asset tag and notes (the model is fixed). */
+  updateUnit(id: Id, input: Omit<EquipmentUnitInput, 'itemId'>): Promise<EquipmentUnit> {
+    return simulate(() => {
+      requireRole('storekeeper')
+      const db = readDb()
+      const unit = db.equipmentUnits.find(u => u.id === id)
+      if (!unit) throw notFound('equipmentUnit')
+      const clean = validateUnit({ ...input, itemId: unit.itemId }, db, id)
+      writeDb((d) => {
+        const u = d.equipmentUnits.find(x => x.id === id)!
+        u.serialNumber = clean.serialNumber
+        u.assetTag = clean.assetTag
+        u.notes = clean.notes
+      })
+      return readDb().equipmentUnits.find(u => u.id === id)!
+    })
+  },
+
+  /** DELETE /api/equipment/units/{id} — only units that were never lent (a mistaken entry). */
+  deleteUnit(id: Id): Promise<void> {
+    return simulate(() => {
+      requireRole('storekeeper')
+      const db = readDb()
+      if (!db.equipmentUnits.some(u => u.id === id)) throw notFound('equipmentUnit')
+      if (db.equipmentCheckouts.some(c => c.equipmentUnitId === id)) throw new ApiError(409, 'errors.unitInUse')
+      writeDb((d) => {
+        d.equipmentUnits = d.equipmentUnits.filter(u => u.id !== id)
+      })
+    })
+  },
+
   /** PATCH /api/equipment/units/{id}/status — e.g. sterilization → available, available → maintenance. */
   setUnitStatus(id: Id, status: Exclude<EquipmentStatus, 'checked_out'>, note?: string): Promise<EquipmentUnitDto> {
     return simulate(() => {
@@ -143,6 +196,41 @@ export const equipmentService = {
       return toEquipmentUnitDto(fresh.equipmentUnits.find(u => u.id === id)!, fresh.equipmentCheckouts, new Date())
     })
   },
+}
+
+function validateUnit(input: EquipmentUnitInput, db: DbState, selfId?: Id): EquipmentUnitInput {
+  const clean: EquipmentUnitInput = {
+    itemId: input.itemId,
+    serialNumber: input.serialNumber.trim(),
+    assetTag: input.assetTag.trim().toUpperCase(),
+    notes: input.notes.trim(),
+  }
+  const item = db.items.find(i => i.id === clean.itemId)
+  if (!item) throw notFound('item')
+  if (item.type !== 'equipment') throw new ApiError(400, 'errors.notEquipment')
+  const others = db.equipmentUnits.filter(u => u.id !== selfId)
+  if (!clean.assetTag) throw new ApiError(400, 'errors.assetTagRequired', { field: 'assetTag' })
+  if (others.some(u => u.assetTag.toUpperCase() === clean.assetTag)) throw new ApiError(409, 'errors.duplicateAssetTag', { field: 'assetTag' })
+  if (!clean.serialNumber) throw new ApiError(400, 'errors.serialRequired', { field: 'serialNumber' })
+  if (others.some(u => u.itemId === clean.itemId && u.serialNumber.toUpperCase() === clean.serialNumber.toUpperCase())) {
+    throw new ApiError(409, 'errors.duplicateSerial', { field: 'serialNumber' })
+  }
+  return clean
+}
+
+/** Next free tag in the model's series ("EB-HS-05"); a new model starts one from its English initials. */
+function nextAssetTag(db: DbState, itemId: Id): string {
+  const tags = db.equipmentUnits.filter(u => u.itemId === itemId).map(u => u.assetTag)
+  const series = tags.map(t => /^(.*?)(\d+)$/.exec(t)).find(Boolean)
+  const item = db.items.find(i => i.id === itemId)
+  const initials = (item?.nameEn ?? 'EQ').split(/[^A-Za-z]+/).filter(Boolean).map(w => w[0]!.toUpperCase()).join('').slice(0, 3) || 'EQ'
+  const prefix = series ? series[1]! : `EB-${initials}-`
+  const width = series ? series[2]!.length : 2
+  const taken = new Set(db.equipmentUnits.map(u => u.assetTag.toUpperCase()))
+  for (let n = 1; ; n++) {
+    const tag = `${prefix}${String(n).padStart(width, '0')}`
+    if (!taken.has(tag.toUpperCase())) return tag
+  }
 }
 
 const STATUS_AFTER_RETURN: Record<ReturnCondition, EquipmentStatus> = {

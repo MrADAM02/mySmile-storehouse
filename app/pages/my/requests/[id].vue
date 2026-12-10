@@ -139,6 +139,7 @@ async function cancel() {
         />
         <ul class="divide-y divide-default rounded-lg border border-default">
           <li v-for="line in req.lines" :key="line.id" class="flex items-center gap-3 px-4 py-3">
+            <ItemThumb :item="lookups.item(line.itemId)" size="sm" />
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-highlighted">
                 {{ ln(lookups.item(line.itemId)) }}

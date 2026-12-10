@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { BatchDto } from '~/types'
+import type { BatchDto, EquipmentUnitDto } from '~/types'
+import ItemFormModal from '~/components/items/ItemFormModal.vue'
+import EquipmentUnitFormModal from '~/components/equipment/EquipmentUnitFormModal.vue'
 
 definePageMeta({ roles: ['owner', 'storekeeper'] })
 
@@ -44,6 +46,38 @@ const tabs = computed<DetailTab[]>(() => isEquipment.value
       { label: t('items.movements'), value: 'movements', slot: 'movements' as const, badge: movements.value.length },
     ])
 
+// Controlled: the tab set depends on the item (lots / movements vs units), which loads async.
+// Whenever the set changes, start on its first tab.
+const activeTab = ref<string>()
+watch(() => tabs.value.map(tab => tab.value).join(), () => {
+  activeTab.value = tabs.value[0]?.value
+}, { immediate: true })
+
+const itemModal = useOverlay().create(ItemFormModal)
+const unitModal = useOverlay().create(EquipmentUnitFormModal)
+
+async function editItem() {
+  if (!item.value) return
+  const result = await itemModal.open({ item: item.value }).result
+  if (result?.action === 'deleted') {
+    await refreshNuxtData()
+    await navigateTo('/items', { replace: true })
+  }
+  else if (result) {
+    await refreshNuxtData()
+  }
+}
+
+async function addUnit() {
+  const result = await unitModal.open({ itemId: id.value }).result
+  if (result) await refreshNuxtData()
+}
+
+async function editUnit(unit: EquipmentUnitDto) {
+  const result = await unitModal.open({ itemId: id.value, unit }).result
+  if (result) await refreshNuxtData()
+}
+
 const writingOff = ref<string | null>(null)
 async function writeOff(batch: BatchDto) {
   const ok = await confirm({
@@ -71,9 +105,13 @@ async function writeOff(batch: BatchDto) {
 
 <template>
   <AppPage :title="item ? ln(item) : t('nav.items')" back="/items" :read-only="isReadOnly">
-    <template v-if="item && item.type === 'consumable' && can('issue.direct')" #actions>
-      <UButton :to="`/adjustments?item=${item.id}`" color="neutral" variant="outline" icon="i-lucide-sliders-horizontal" :label="t('nav.adjustments')" class="hidden sm:inline-flex" />
-      <UButton :to="`/issue?item=${item.id}`" icon="i-lucide-hand-helping" :label="t('items.issue')" />
+    <template v-if="item && can('items.manage')" #actions>
+      <UButton color="neutral" variant="outline" icon="i-lucide-pencil" :label="t('common.edit')" :aria-label="t('items.editTitle')" :ui="{ label: 'hidden sm:inline' }" @click="editItem" />
+      <template v-if="item.type === 'consumable' && can('issue.direct')">
+        <UButton :to="`/adjustments?item=${item.id}`" color="neutral" variant="outline" icon="i-lucide-sliders-horizontal" :label="t('nav.adjustments')" class="hidden sm:inline-flex" />
+        <UButton :to="`/issue?item=${item.id}`" icon="i-lucide-hand-helping" :label="t('items.issue')" />
+      </template>
+      <UButton v-else-if="item.type === 'equipment'" icon="i-lucide-plus" :label="t('items.addUnit')" @click="addUnit" />
     </template>
 
     <UEmpty
@@ -93,6 +131,7 @@ async function writeOff(batch: BatchDto) {
       <!-- Summary -->
       <UCard>
         <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
+          <ItemThumb :item="item" size="xl" :alt="ln(item)" class="self-start" />
           <div class="min-w-0 flex-1 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <UBadge color="neutral" variant="subtle" :icon="category?.icon" :label="ln(category)" />
@@ -170,7 +209,7 @@ async function writeOff(batch: BatchDto) {
         </div>
       </UCard>
 
-      <UTabs :items="tabs" :unmount-on-hide="false" variant="link" class="w-full">
+      <UTabs v-model="activeTab" :items="tabs" :unmount-on-hide="false" variant="link" class="w-full">
         <!-- Batches in FEFO order -->
         <template #batches>
           <ListSkeleton v-if="batchesStatus === 'pending' && batches.length === 0" :rows="3" />
@@ -217,9 +256,18 @@ async function writeOff(batch: BatchDto) {
         </template>
 
         <template #units>
-          <ul class="divide-y divide-default rounded-lg border border-default">
-            <li v-for="u in units" :key="u.id">
-              <NuxtLink :to="`/equipment/${u.id}`" class="flex items-center gap-3 px-4 py-3 hover:bg-elevated/50">
+          <UEmpty
+            v-if="units.length === 0"
+            icon="i-lucide-stethoscope"
+            :title="t('items.noUnits')"
+            :description="can('items.manage') ? t('items.noUnitsDesc') : undefined"
+            :actions="can('items.manage') ? [{ label: t('items.addUnit'), icon: 'i-lucide-plus', onClick: addUnit }] : []"
+            variant="naked"
+            class="py-10"
+          />
+          <ul v-else class="divide-y divide-default rounded-lg border border-default">
+            <li v-for="u in units" :key="u.id" class="flex items-center hover:bg-elevated/50">
+              <NuxtLink :to="`/equipment/${u.id}`" class="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4" :class="can('items.manage') ? 'pe-1' : 'pe-4'">
                 <div class="min-w-0 flex-1">
                   <p class="ltr-nums font-medium text-highlighted">
                     {{ u.assetTag }}
@@ -233,8 +281,18 @@ async function writeOff(batch: BatchDto) {
                 </div>
                 <OverdueBadge v-if="u.isOverdue" />
                 <StatusBadge kind="equipment" :value="u.status" />
-                <DirIcon name="i-lucide-chevron-right" class="size-4 text-dimmed" />
+                <DirIcon v-if="!can('items.manage')" name="i-lucide-chevron-right" class="size-4 text-dimmed" />
               </NuxtLink>
+              <UButton
+                v-if="can('items.manage')"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                icon="i-lucide-pencil"
+                :aria-label="`${t('equipment.editUnit')} ${u.assetTag}`"
+                class="me-2"
+                @click="editUnit(u)"
+              />
             </li>
           </ul>
         </template>

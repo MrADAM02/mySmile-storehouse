@@ -112,6 +112,7 @@ async function submit() {
           :class="attempted && errorOf(l) ? 'border-error/50 bg-error/5' : l.qty ? 'border-primary/40' : 'border-default opacity-80'"
         >
           <div class="flex flex-wrap items-start gap-2">
+            <ItemThumb :item="itemOf(l)" size="sm" class="me-1" />
             <div class="min-w-0 flex-1">
               <p class="font-medium text-highlighted">
                 {{ ln(itemOf(l)) }}

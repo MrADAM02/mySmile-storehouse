@@ -28,7 +28,7 @@ export function buildEquipment(b: SeedBuilder): void {
         id: rng.uuid(),
         itemId: item.id,
         serialNumber: `${def.tagPrefix}${rng.digits(2)}-${rng.digits(6)}`,
-        assetTag: `MS-${def.tagPrefix}-${String(n).padStart(2, '0')}`,
+        assetTag: `EB-${def.tagPrefix}-${String(n).padStart(2, '0')}`,
         status: 'available',
         currentHolderId: null,
         currentCheckoutId: null,
@@ -50,7 +50,7 @@ export function buildEquipment(b: SeedBuilder): void {
   }
 
   // Units whose recent history must stay clear for the "current state" stories below.
-  const historyEnd: Record<string, number> = { 'MS-CL-02': -7 }
+  const historyEnd: Record<string, number> = { 'EB-CL-02': -7 }
 
   // ── Returned checkouts over the history window ──────────────
   for (const unit of units) {
@@ -123,21 +123,21 @@ export function buildEquipment(b: SeedBuilder): void {
 
   // Overdue: checked out yesterday morning, due yesterday afternoon, never returned.
   const yOut = b.at(-1, 9)
-  open('MS-HS-02', 'mohammed', yOut, new Date(yOut.getTime() + 8 * 3_600_000))
-  open('MS-HS-01', 'turki', minsAgo(70), inMins(6 * 60))
-  open('MS-LS-01', 'sarah', minsAgo(130), inMins(5 * 60))
-  open('MS-US-01', 'amal', minsAgo(95), inMins(4 * 60))
-  open('MS-SK-01', 'lama', minsAgo(180), inMins(90), 'حالة زراعة — الكرسي 3')
+  open('EB-HS-02', 'mohammed', yOut, new Date(yOut.getTime() + 8 * 3_600_000))
+  open('EB-HS-01', 'turki', minsAgo(70), inMins(6 * 60))
+  open('EB-LS-01', 'sarah', minsAgo(130), inMins(5 * 60))
+  open('EB-US-01', 'amal', minsAgo(95), inMins(4 * 60))
+  open('EB-SK-01', 'lama', minsAgo(180), inMins(90), 'حالة زراعة — الكرسي 3')
 
   // Back from use → sterilization.
-  returned('MS-HS-03', 'faisal', minsAgo(300), minsAgo(50), 'needs_sterilization')
-  byTag('MS-HS-03').status = 'sterilization'
-  returned('MS-LS-02', 'hind', minsAgo(240), minsAgo(30), 'needs_sterilization')
-  byTag('MS-LS-02').status = 'sterilization'
+  returned('EB-HS-03', 'faisal', minsAgo(300), minsAgo(50), 'needs_sterilization')
+  byTag('EB-HS-03').status = 'sterilization'
+  returned('EB-LS-02', 'hind', minsAgo(240), minsAgo(30), 'needs_sterilization')
+  byTag('EB-LS-02').status = 'sterilization'
 
   // In maintenance.
-  returned('MS-CL-02', 'sarah', b.at(-6, 9), b.at(-6, 15), 'needs_maintenance')
-  const cl2 = byTag('MS-CL-02')
+  returned('EB-CL-02', 'sarah', b.at(-6, 9), b.at(-6, 15), 'needs_maintenance')
+  const cl2 = byTag('EB-CL-02')
   cl2.status = 'maintenance'
   cl2.notes = 'ضعف في شدة الضوء — أُرسل إلى شركة الخليج للصيانة'
 

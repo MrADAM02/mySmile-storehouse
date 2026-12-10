@@ -16,6 +16,7 @@ const { t } = useI18n()
 const { ln } = useLocalized()
 const fmt = useFormat()
 
+const byId = computed(() => new Map(props.items.map(i => [i.id, i])))
 const options = computed(() => props.items.map(i => ({
   label: ln(i),
   value: i.id,
@@ -41,5 +42,9 @@ const options = computed(() => props.items.map(i => ({
     icon="i-lucide-package-search"
     class="w-full"
     :ui="{ itemDescription: 'text-xs ltr-nums', content: 'min-w-72' }"
-  />
+  >
+    <template #item-leading="{ item }">
+      <ItemThumb :item="byId.get(item.value)" size="xs" />
+    </template>
+  </USelectMenu>
 </template>
