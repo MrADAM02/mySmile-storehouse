@@ -54,6 +54,7 @@ export const authService = {
     const previous = session.user
     await simulate(() => reseed())
     mediaService.reset()
+    useNotificationsStore().clear()
     if (previous) {
       const same = readDb().users.find(u => u.role === previous.role && u.nameEn === previous.nameEn)
       if (same) session.setUser({ ...same })

@@ -67,7 +67,7 @@ const canIssue = computed(() => !linesLoading.value && lines.value.length > 0 &&
 const busy = ref<'approve' | 'issue' | 'reject' | null>(null)
 
 async function refreshAll() {
-  await Promise.all([refresh(), refreshMovements(), refreshNuxtData(PENDING_REQUESTS_KEY)])
+  await Promise.all([refresh(), refreshMovements(), refreshNuxtData([PENDING_REQUESTS_KEY, NOTIFICATIONS_KEY])])
 }
 
 async function run(action: NonNullable<typeof busy.value>, fn: () => Promise<unknown>, success: string) {

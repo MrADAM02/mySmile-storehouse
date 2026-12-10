@@ -93,6 +93,23 @@ Both are A4 and bilingual, and print in the current language. To send one as a f
 *Save as PDF* in the print dialog. The clinic's address, phone, VAT and CR numbers on the letterhead
 come from `app/utils/clinic.ts`. Blank fields are left off, so fill them in before the demo.
 
+## Notifications
+
+The bell in the page header lists what needs the signed-in user's attention. The red badge counts
+what they haven't read.
+
+| Role | What shows up |
+|---|---|
+| Storekeeper | New requests from dentists; purchase orders the owner approved (ready to send) or rejected; plus the shared alerts below |
+| Owner | Purchase orders waiting for approval; plus the shared alerts below |
+| Both | Items out of stock or below minimum, expired lots still on the shelf, lots expiring within 30 days, overdue equipment |
+| Dentist | Their requests approved, issued or rejected (last 7 days), and equipment they hold past its return date |
+
+Each entry opens the page where you act on it, and is then marked as read. *Mark all as read* clears
+the badge. An alert such as low stock comes back as unread when the affected items change. The list
+refreshes on every page, every minute, and whenever it is opened. Read state is kept per user on the
+device. With the real API, `GET /api/notifications` and the read state move to the server.
+
 ## Demo data
 
 - Demo data loads on the first visit. It is generated from a fixed seed, so every reset gives the same

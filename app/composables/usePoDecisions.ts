@@ -12,7 +12,7 @@ export function usePoDecisions() {
     try {
       await fn()
       notify.success(success)
-      await refreshNuxtData(PENDING_APPROVALS_KEY)
+      await refreshNuxtData([PENDING_APPROVALS_KEY, NOTIFICATIONS_KEY])
       return true
     }
     catch (e) {

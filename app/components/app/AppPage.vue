@@ -21,6 +21,7 @@ useHead({ title: () => props.title })
         </template>
         <template #right>
           <slot name="actions" />
+          <NotificationBell />
           <LocaleToggle />
           <UColorModeButton class="hidden sm:inline-flex" />
           <UserMenu compact class="lg:hidden" />

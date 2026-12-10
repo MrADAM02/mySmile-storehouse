@@ -960,5 +960,30 @@
     "notApproved": "غير معتمد",
     "printSlip": "طباعة إذن الصرف",
     "notFoundSlip": "لم يُصرف شيء لهذا السجل"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "labelUnread": "الإشعارات، {n} غير مقروء | الإشعارات، {n} غير مقروءة",
+    "unread": "غير مقروء",
+    "markAllRead": "تعليم الكل كمقروء",
+    "empty": "لا جديد",
+    "emptyHint": "ستظهر هنا الطلبات الجديدة والاعتمادات وتنبيهات المخزون.",
+    "requestNew": "طلب جديد {number}",
+    "lines": "صنف واحد | {n} أصناف",
+    "request_approved": "تمت الموافقة على الطلب {number}",
+    "request_approvedHint": "أمين المستودع يجهّزه الآن.",
+    "request_issued": "تم صرف الطلب {number}",
+    "request_issuedHint": "صُرفت لك المواد من المستودع.",
+    "request_rejected": "تم رفض الطلب {number}",
+    "poAwaiting": "أمر الشراء {number} بانتظار اعتمادك",
+    "po_approved": "تم اعتماد أمر الشراء {number}",
+    "po_approvedHint": "جاهز للإرسال إلى المورد.",
+    "po_rejected": "تم رفض أمر الشراء {number}",
+    "stockOut": "صنف واحد نفد من المخزون | {n} أصناف نفدت من المخزون",
+    "stockOutHint": "أعد الطلب قبل أن يحتاجها الأطباء.",
+    "stockLowHint": "حان وقت إعادة الطلب.",
+    "overdueHint": "تابع مع الأطباء المستلمين لها.",
+    "returnEquipment": "يرجى إرجاع {name}",
+    "wasDue": "{tag} · كان موعد إرجاعه {date}"
   }
 }
