@@ -31,8 +31,9 @@ const tone: Record<UiColor, string> = {
       :class="props.to ? 'hover:bg-elevated/50' : ''"
       :ui="{ body: 'p-4 sm:p-4' }"
     >
-      <div class="flex items-start gap-3">
-        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg" :class="tone[props.color]">
+      <!-- Phones: icon above the label, so a half-width card's label gets the full width (no "…"). -->
+      <div class="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
+        <div class="flex size-9 shrink-0 items-center justify-center rounded-lg sm:size-10" :class="tone[props.color]">
           <UIcon :name="props.icon" class="size-5" />
         </div>
         <div class="min-w-0 flex-1">

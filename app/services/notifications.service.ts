@@ -105,15 +105,20 @@ export const notificationsService = {
       }
       else {
         for (const r of db.issueRequests.filter(r => r.dentistId === user.id && r.handledAt && r.handledAt >= since)) {
-          if (r.status !== 'approved' && r.status !== 'issued' && r.status !== 'rejected') continue
+          // A fully issued request was handed over at the counter: the dentist already knows. Only a
+          // shortfall, a rejection, or a request waiting for pickup is news.
+          const status = r.status === 'issued'
+            ? (r.lines.some(l => l.issuedQty < l.requestedQty) ? 'partial' : null)
+            : (r.status === 'approved' || r.status === 'rejected' ? r.status : null)
+          if (!status) continue
           list.push({
-            id: `request_decided:${r.id}:${r.status}`,
+            id: `request_decided:${r.id}:${status}`,
             kind: 'request_decided',
-            severity: r.status === 'rejected' ? 'error' : 'success',
+            severity: status === 'rejected' ? 'error' : status === 'partial' ? 'warning' : 'success',
             at: r.handledAt!,
             requestId: r.id,
             number: r.number,
-            status: r.status,
+            status,
             reason: r.rejectionReason,
           })
         }

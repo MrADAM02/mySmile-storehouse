@@ -12,10 +12,15 @@ const { t } = useI18n()
     href="#content"
     class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-100 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-inverted"
   >{{ t('common.skipToContent') }}</a>
-  <UDashboardGroup storage="local" storage-key="ebtisamaty-dashboard">
+  <!-- Sidebar width in rem, not the default % of the window: on a 1280px laptop 15% was too narrow
+       for English labels such as "Dentist comparison". -->
+  <UDashboardGroup storage="local" storage-key="ebtisamaty-dashboard" unit="rem">
     <UDashboardSidebar
       id="main-sidebar"
       collapsible
+      :default-size="14"
+      :min-size="14"
+      :max-size="14"
       :menu="{ side: isRtl ? 'right' : 'left' }"
       :ui="{ root: 'navy-surface border-e-0', content: 'navy-surface', footer: 'lg:border-t lg:border-default' }"
     >

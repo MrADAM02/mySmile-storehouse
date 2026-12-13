@@ -181,14 +181,17 @@ function open(item: ItemListDto) {
           <NuxtLink :to="`/items/${item.id}`" class="flex items-center gap-3 px-3 py-3 active:bg-elevated">
             <ItemThumb :item="item" size="md" />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-highlighted">
+              <!-- Two lines, not truncated: the cut-off part is often the strength or pack size. -->
+              <p class="line-clamp-2 text-sm font-medium text-highlighted">
                 {{ ln(item) }}
               </p>
               <p class="text-xs text-muted">
                 <span class="ltr-nums">{{ item.sku }}</span> ·
-                <template v-if="item.equipment">{{ fmt.number(item.equipment.available) }} / {{ fmt.number(item.equipment.total) }}</template>
-                <template v-else>{{ fmt.number(item.onHand) }} / {{ fmt.number(item.minStock) }}</template>
-                {{ t(`units.${item.unit}`) }}
+                <template v-if="item.equipment">{{ t('items.availableOf', { n: fmt.number(item.equipment.available), total: fmt.number(item.equipment.total) }) }}</template>
+                <template v-else>
+                  <span class="font-medium text-toned">{{ fmt.qty(item.onHand, item.unit) }}</span>
+                  · {{ t('items.min') }} {{ fmt.number(item.minStock) }}
+                </template>
               </p>
             </div>
             <StatusBadge v-if="item.type === 'consumable' && item.stockLevel !== 'ok'" kind="stock" :value="item.stockLevel" size="xs" />

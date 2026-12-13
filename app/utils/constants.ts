@@ -17,6 +17,9 @@ export const PO_APPROVAL_THRESHOLD = 5000
 export const EXPIRY_WINDOWS = [30, 60, 90] as const
 
 /** Simulated network latency for the mock service layer, in ms. */
+/** A pending issue request older than this is flagged as waiting long in the storekeeper's queue. Hours. */
+export const REQUEST_WAIT_WARN_HOURS = 4
+
 /** Upper bound for one request line (guards against typos like 1000 instead of 10). */
 export const MAX_REQUEST_QTY = 500
 

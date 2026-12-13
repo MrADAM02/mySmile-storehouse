@@ -36,9 +36,9 @@ watch(preset, (next, prev) => {
       :aria-label="t('ranges.label')"
     />
     <template v-if="preset === 'custom'">
-      <UInput v-model="from" type="date" :size="props.size" :max="to" class="min-w-0 flex-1 sm:w-40 sm:flex-none" :aria-label="t('ranges.from')" />
+      <DateInput v-model="from" :size="props.size" :max="to" class="min-w-0 flex-1 sm:w-40 sm:flex-none" :aria-label="t('ranges.from')" />
       <span class="text-sm text-muted">–</span>
-      <UInput v-model="to" type="date" :size="props.size" :min="from" class="min-w-0 flex-1 sm:w-40 sm:flex-none" :aria-label="t('ranges.to')" />
+      <DateInput v-model="to" :size="props.size" :min="from" class="min-w-0 flex-1 sm:w-40 sm:flex-none" :aria-label="t('ranges.to')" />
     </template>
   </div>
 </template>

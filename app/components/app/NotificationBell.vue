@@ -41,7 +41,7 @@ function present(n: NotificationRow): View {
     case 'request_decided':
       return {
         ...base,
-        icon: n.status === 'rejected' ? 'i-lucide-circle-x' : n.status === 'issued' ? 'i-lucide-package-check' : 'i-lucide-circle-check',
+        icon: n.status === 'rejected' ? 'i-lucide-circle-x' : n.status === 'partial' ? 'i-lucide-package-minus' : 'i-lucide-circle-check',
         title: t(`notifications.request_${n.status}`, { number: n.number }),
         description: n.status === 'rejected' ? (n.reason ?? '') : t(`notifications.request_${n.status}Hint`),
         to: `/my/requests/${n.requestId}`,
