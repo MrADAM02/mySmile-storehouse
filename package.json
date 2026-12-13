@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.164",
+    "@internationalized/date": "^3.12.4",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.8.0",
     "@pinia/nuxt": "^1.0.3",

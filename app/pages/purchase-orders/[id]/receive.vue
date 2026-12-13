@@ -133,7 +133,7 @@ async function submit() {
               <UInput v-model="l.lotNumber" dir="ltr" :placeholder="t('receive.lotPlaceholder')" class="ltr-nums w-full uppercase" :disabled="!l.qty" />
             </UFormField>
             <UFormField v-if="itemOf(l)?.trackExpiry" :label="t('receive.expiry')" :required="l.qty > 0" :ui="{ label: 'text-xs' }">
-              <UInput v-model="l.expiryDate" type="date" :min="minExpiry" class="w-full" :disabled="!l.qty" />
+              <DateInput v-model="l.expiryDate" :min="minExpiry" :disabled="!l.qty" spell class="w-full" />
             </UFormField>
           </div>
           <p v-if="attempted && errorOf(l)" class="mt-2 flex items-center gap-1.5 text-sm text-error">

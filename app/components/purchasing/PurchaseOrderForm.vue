@@ -121,7 +121,7 @@ async function save(submit: boolean) {
             :label="t('purchaseOrders.expectedDate')"
             :error="fieldError?.field === 'expectedDate' ? t(fieldError.code) : undefined"
           >
-            <UInput v-model="expectedDate" type="date" :min="toIsoDay(new Date())" class="w-full" />
+            <DateInput v-model="expectedDate" :min="toIsoDay(new Date())" spell class="w-full" />
           </UFormField>
           <UFormField :label="t('common.note')" class="sm:col-span-2">
             <UTextarea v-model="notes" :rows="2" autoresize class="w-full" :placeholder="t('purchaseOrders.form.notesPlaceholder')" />

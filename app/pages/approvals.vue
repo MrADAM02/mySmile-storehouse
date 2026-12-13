@@ -111,18 +111,25 @@ async function decide(po: PurchaseOrderDto, kind: 'approve' | 'reject') {
         </h2>
         <ul class="divide-y divide-default rounded-lg border border-default">
           <li v-for="p in decided" :key="p.id">
-            <NuxtLink :to="`/purchase-orders/${p.id}`" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-elevated/50">
-              <span class="ltr-nums font-medium text-highlighted">{{ p.number }}</span>
-              <span class="min-w-0 flex-1 truncate text-toned">{{ ln(supplierOf(p.supplierId)) }}</span>
-              <span class="tabular-nums text-highlighted">{{ fmt.money(p.total) }}</span>
-              <UBadge
-                :color="p.status === 'rejected' ? 'error' : 'success'"
-                variant="subtle"
-                size="sm"
-                :icon="p.status === 'rejected' ? 'i-lucide-x' : 'i-lucide-check'"
-                :label="p.status === 'rejected' ? t('status.po.rejected') : t('approvals.approvedLabel')"
-              />
-              <span class="text-xs text-dimmed">{{ fmt.relative(p.approvedAt!) }}</span>
+            <!-- Phones: number over supplier, amount over status — so the supplier name isn't squeezed to "…". -->
+            <NuxtLink :to="`/purchase-orders/${p.id}`" class="flex items-center gap-3 px-4 py-3 text-sm hover:bg-elevated/50">
+              <p class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+                <span class="ltr-nums font-medium text-highlighted">{{ p.number }}</span>
+                <span class="max-w-full truncate text-toned">{{ ln(supplierOf(p.supplierId)) }}</span>
+              </p>
+              <div class="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span class="tabular-nums text-highlighted">{{ fmt.money(p.total) }}</span>
+                <span class="flex items-center gap-2">
+                  <UBadge
+                    :color="p.status === 'rejected' ? 'error' : 'success'"
+                    variant="subtle"
+                    size="sm"
+                    :icon="p.status === 'rejected' ? 'i-lucide-x' : 'i-lucide-check'"
+                    :label="p.status === 'rejected' ? t('status.po.rejected') : t('approvals.approvedLabel')"
+                  />
+                  <span class="text-xs text-dimmed">{{ fmt.relative(p.approvedAt!) }}</span>
+                </span>
+              </div>
             </NuxtLink>
           </li>
         </ul>

@@ -22,7 +22,7 @@ export type AppNotification = NotificationBase & (
   /** Storekeeper: a dentist sent a request. */
   | { kind: 'request_new', requestId: Id, number: string, dentistId: Id, lineCount: number }
   /** Dentist: the storekeeper handled one of my requests. */
-  | { kind: 'request_decided', requestId: Id, number: string, status: 'approved' | 'issued' | 'rejected', reason: string | null }
+  | { kind: 'request_decided', requestId: Id, number: string, status: 'approved' | 'partial' | 'rejected', reason: string | null }
   /** Owner: a purchase order waits for approval. */
   | { kind: 'po_awaiting_approval', poId: Id, number: string, supplier: Localized | null, total: Money }
   /** Storekeeper: the owner approved or rejected a purchase order. */

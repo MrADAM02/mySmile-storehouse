@@ -99,6 +99,8 @@ const trend = computed(() => {
   }
 })
 const activeDentists = computed(() => consumption.value?.byDentist.filter(d => d.cost > 0).length ?? 0)
+// Requests, not "units": a unit total would add syringes, boxes and bottles together.
+const requestCount = computed(() => consumption.value?.byDentist.reduce((sum, d) => sum + d.requestCount, 0) ?? 0)
 
 function exportDentists() {
   const c = consumption.value
@@ -202,10 +204,10 @@ function print() {
               </div>
               <div class="rounded-lg border border-default p-4">
                 <p class="text-sm text-muted">
-                  {{ t('consumption.units') }}
+                  {{ t('consumption.requests') }}
                 </p>
                 <p class="mt-1 text-2xl font-semibold tabular-nums text-highlighted">
-                  {{ fmt.number(consumption.totalQuantity) }}
+                  {{ fmt.number(requestCount) }}
                 </p>
               </div>
               <div class="rounded-lg border border-default p-4">

@@ -80,7 +80,7 @@ what they haven't read.
 | Storekeeper | New requests from dentists; purchase orders the owner approved (ready to send) or rejected; plus the shared alerts below |
 | Owner | Purchase orders waiting for approval; plus the shared alerts below |
 | Both | Items out of stock or below minimum, expired lots still on the shelf, lots expiring within 30 days, overdue equipment |
-| Dentist | Their requests approved, issued or rejected (last 7 days), and equipment they hold past its return date |
+| Dentist | Their requests approved (ready to collect), partly issued or rejected (last 7 days), and equipment they hold past its return date. A request issued in full is not announced: they collected it at the counter. |
 
 Each entry opens the page where you act on it, and is then marked as read. *Mark all as read* clears
 the badge. An alert such as low stock comes back as unread when the affected items change. The list

@@ -45,15 +45,21 @@ const tabs = computed(() => (['pending', 'approved', 'issued', 'closed', 'all'] 
   badge: v === 'pending' || v === 'approved' ? { label: fmt.number(counts.value[v]), color: v === 'pending' ? 'warning' as const : 'info' as const, variant: 'subtle' as const } : undefined,
 })))
 
+// Pending and Ready are queues: the request that has waited longest comes first.
+// The other tabs are history, newest first (the order the service returns).
+const QUEUE_TABS: Tab[] = ['pending', 'approved']
+const oldestFirst = computed(() => QUEUE_TABS.includes(tab.value))
+
 const filtered = computed(() => {
   const statuses = TAB_STATUSES[tab.value]
   const q = search.value.trim().toLowerCase()
-  return requests.value.filter((r) => {
+  const list = requests.value.filter((r) => {
     if (statuses && !statuses.includes(r.status)) return false
     if (!q) return true
     const d = lookups.user(r.dentistId)
     return [r.number, d?.nameAr, d?.nameEn].some(f => f?.toLowerCase().includes(q))
   })
+  return oldestFirst.value ? [...list].sort((a, b) => a.requestedAt.localeCompare(b.requestedAt)) : list
 })
 
 // Long history: render in pages.
@@ -95,6 +101,10 @@ function linesSummary(r: IssueRequest): string {
     />
 
     <template v-else>
+      <p v-if="oldestFirst" class="mb-2 flex items-center gap-1.5 text-xs text-muted">
+        <UIcon name="i-lucide-arrow-down-narrow-wide" class="size-3.5" />
+        {{ t('requests.oldestFirst') }}
+      </p>
       <ul class="divide-y divide-default rounded-lg border border-default">
         <li v-for="r in visible" :key="r.id">
           <NuxtLink :to="`/requests/${r.id}`" class="flex items-center gap-3 px-3 py-3 hover:bg-elevated/50 sm:px-4">
@@ -113,7 +123,7 @@ function linesSummary(r: IssueRequest): string {
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1">
               <StatusBadge kind="request" :value="r.status" size="xs" />
-              <span class="text-xs text-dimmed">{{ fmt.relative(r.requestedAt) }}</span>
+              <WaitTime :at="r.requestedAt" :waiting="r.status === 'pending'" />
             </div>
             <DirIcon name="i-lucide-chevron-right" class="hidden size-4 shrink-0 text-dimmed sm:block" />
           </NuxtLink>

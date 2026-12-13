@@ -51,10 +51,21 @@ const tabs = computed(() => (['open', 'received', 'closed', 'all'] as Tab[]).map
   const n = scoped.value.filter(o => !TAB_STATUSES[v] || TAB_STATUSES[v]!.includes(o.status)).length
   return { label: t(`purchaseOrders.tabs.${v}`), value: v, badge: v === 'open' && n ? { label: fmt.number(n), color: 'neutral' as const, variant: 'subtle' as const } : undefined }
 }))
-const filtered = computed(() => scoped.value.filter(o => !TAB_STATUSES[tab.value] || TAB_STATUSES[tab.value]!.includes(o.status)))
-
 const today = toIsoDay(new Date())
 const isLate = (o: PurchaseOrderDto) => !!o.expectedDate && o.expectedDate < today && ['approved', 'sent', 'partially_received'].includes(o.status)
+
+// Open tab: what needs someone's action first — late deliveries, approved orders still to send,
+// orders waiting for the owner, drafts — then orders the supplier is still delivering.
+const OPEN_RANK: Partial<Record<PurchaseOrderStatus, number>> = { approved: 1, pending_approval: 2, draft: 3, partially_received: 4, sent: 5 }
+const openRank = (o: PurchaseOrderDto) => (isLate(o) ? 0 : OPEN_RANK[o.status] ?? 9)
+const newestFirst = (a: PurchaseOrderDto, b: PurchaseOrderDto) => b.createdAt.localeCompare(a.createdAt) || b.number.localeCompare(a.number)
+
+const filtered = computed(() => {
+  const list = scoped.value.filter(o => !TAB_STATUSES[tab.value] || TAB_STATUSES[tab.value]!.includes(o.status))
+  return tab.value === 'open'
+    ? list.sort((a, b) => openRank(a) - openRank(b) || newestFirst(a, b))
+    : list.sort(newestFirst)
+})
 </script>
 
 <template>
@@ -87,31 +98,37 @@ const isLate = (o: PurchaseOrderDto) => !!o.expectedDate && o.expectedDate < tod
       class="py-12"
     />
 
-    <ul v-else class="divide-y divide-default rounded-lg border border-default">
-      <li v-for="o in filtered" :key="o.id">
-        <NuxtLink :to="`/purchase-orders/${o.id}`" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 hover:bg-elevated/50 sm:flex-nowrap sm:px-4">
-          <div class="min-w-0 grow basis-full sm:basis-0">
-            <p class="flex flex-wrap items-center gap-x-2 text-sm">
-              <span class="ltr-nums font-semibold text-highlighted">{{ o.number }}</span>
-              <span class="text-toned">{{ ln(supplierMap.get(o.supplierId)) }}</span>
-            </p>
-            <p class="mt-0.5 text-xs text-muted">
-              {{ t('requests.lines', { n: fmt.number(o.lines.length) }, o.lines.length) }}
-              · {{ fmt.date(o.createdAt) }}
-              <template v-if="o.expectedDate">
-                · <span :class="isLate(o) ? 'font-medium text-error' : ''">{{ t('purchaseOrders.expected') }} {{ fmt.day(o.expectedDate) }}</span>
-              </template>
-            </p>
-          </div>
-          <div v-if="o.status === 'partially_received'" class="flex w-28 items-center gap-2">
-            <UProgress :model-value="o.receivedPercent" size="sm" class="flex-1" />
-            <span class="text-xs tabular-nums text-muted">{{ fmt.percent(o.receivedPercent / 100) }}</span>
-          </div>
-          <span class="text-sm font-semibold tabular-nums text-highlighted">{{ fmt.money(o.total) }}</span>
-          <StatusBadge kind="po" :value="o.status" size="sm" />
-          <DirIcon name="i-lucide-chevron-right" class="hidden size-4 shrink-0 text-dimmed sm:block" />
-        </NuxtLink>
-      </li>
-    </ul>
+    <template v-else>
+      <p v-if="tab === 'open'" class="mb-2 flex items-center gap-1.5 text-xs text-muted">
+        <UIcon name="i-lucide-arrow-down-narrow-wide" class="size-3.5" />
+        {{ t('purchaseOrders.actionFirst') }}
+      </p>
+      <ul class="divide-y divide-default rounded-lg border border-default">
+        <li v-for="o in filtered" :key="o.id">
+          <NuxtLink :to="`/purchase-orders/${o.id}`" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 hover:bg-elevated/50 sm:flex-nowrap sm:px-4">
+            <div class="min-w-0 grow basis-full sm:basis-0">
+              <p class="flex flex-wrap items-center gap-x-2 text-sm">
+                <span class="ltr-nums font-semibold text-highlighted">{{ o.number }}</span>
+                <span class="text-toned">{{ ln(supplierMap.get(o.supplierId)) }}</span>
+              </p>
+              <p class="mt-0.5 text-xs text-muted">
+                {{ t('requests.lines', { n: fmt.number(o.lines.length) }, o.lines.length) }}
+                · {{ fmt.date(o.createdAt) }}
+                <template v-if="o.expectedDate">
+                  · <span :class="isLate(o) ? 'font-medium text-error' : ''">{{ t('purchaseOrders.expected') }} {{ fmt.day(o.expectedDate) }}</span>
+                </template>
+              </p>
+            </div>
+            <div v-if="o.status === 'partially_received'" class="flex w-28 items-center gap-2">
+              <UProgress :model-value="o.receivedPercent" size="sm" class="flex-1" />
+              <span class="text-xs tabular-nums text-muted">{{ fmt.percent(o.receivedPercent / 100) }}</span>
+            </div>
+            <span class="text-sm font-semibold tabular-nums text-highlighted">{{ fmt.money(o.total) }}</span>
+            <StatusBadge kind="po" :value="o.status" size="sm" />
+            <DirIcon name="i-lucide-chevron-right" class="hidden size-4 shrink-0 text-dimmed sm:block" />
+          </NuxtLink>
+        </li>
+      </ul>
+    </template>
   </AppPage>
 </template>

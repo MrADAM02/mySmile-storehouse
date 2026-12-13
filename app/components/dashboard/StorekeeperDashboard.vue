@@ -99,7 +99,7 @@ const s = computed(() => props.summary)
                   <span class="ltr-nums">{{ r.number }}</span> · {{ t('requests.lines', { n: fmt.number(r.lines.length) }, r.lines.length) }}
                 </p>
               </div>
-              <span class="shrink-0 text-xs text-dimmed">{{ fmt.relative(r.requestedAt) }}</span>
+              <WaitTime :at="r.requestedAt" waiting class="shrink-0" />
               <DirIcon name="i-lucide-chevron-right" class="size-4 shrink-0 text-dimmed" />
             </NuxtLink>
           </li>

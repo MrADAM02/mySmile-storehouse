@@ -141,7 +141,7 @@ async function writeOff(batch: BatchDto) {
             <p class="text-sm text-muted">
               {{ item.nameAr === ln(item) ? item.nameEn : item.nameAr }}
             </p>
-            <dl class="grid grid-cols-2 gap-x-6 gap-y-2 pt-1 text-sm sm:grid-cols-4">
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-2 pt-1 text-sm sm:flex sm:flex-wrap sm:gap-x-10">
               <div>
                 <dt class="text-xs text-muted">
                   {{ t('items.sku') }}
@@ -162,7 +162,7 @@ async function writeOff(batch: BatchDto) {
                 <dt class="text-xs text-muted">
                   {{ t('items.unitCost') }}
                 </dt>
-                <dd class="font-medium text-highlighted">
+                <dd class="font-medium whitespace-nowrap text-highlighted">
                   {{ fmt.money(item.unitCost) }} / {{ unit }}
                 </dd>
               </div>

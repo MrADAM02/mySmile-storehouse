@@ -131,13 +131,15 @@ async function submit() {
             <UIcon name="i-lucide-repeat" class="size-4" />
             {{ t('newRequest.frequent') }}
           </h2>
-          <div class="flex flex-wrap gap-2">
+          <!-- One sideways-scrolling row on phones (like the categories), so the catalogue stays in view. -->
+          <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="frequent-items">
             <UButton
               v-for="i in frequent"
               :key="i.id"
               size="sm"
               color="neutral"
               variant="soft"
+              class="shrink-0"
               :icon="draft.qtyOf(i.id) ? 'i-lucide-check' : 'i-lucide-plus'"
               :label="draft.qtyOf(i.id) ? `${ln(i)} × ${fmt.number(draft.qtyOf(i.id))}` : ln(i)"
               @click="draft.add(i.id)"
