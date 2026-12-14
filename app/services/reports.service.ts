@@ -355,15 +355,16 @@ export const reportsService = {
       const db = readDb()
       const mine = consumptionMovements(db, range, user.id)
       const dentists = activeDentists(db)
+      const items = byItem(mine)
       return {
         range,
         totalCost: totalCost(mine),
-        totalQuantity: mine.reduce((s, m) => s + consumedQty(m), 0),
+        itemCount: items.length,
         requestCount: db.issueRequests.filter(r => r.dentistId === user.id && inRange(r.requestedAt, range)).length,
         clinicAverageCost: dentists.length ? round2(totalCost(consumptionMovements(db, range)) / dentists.length) : 0,
         byMonth: byMonth(mine, range),
         byCategory: byCategory(db, mine),
-        topItems: byItem(mine).slice(0, 8),
+        topItems: items.slice(0, 8),
         recent: mine.slice(-15).reverse(),
       }
     })
