@@ -86,10 +86,10 @@ const maxItem = computed(() => Math.max(1, ...(report.value?.topItems.map(c => c
           </div>
           <div class="rounded-lg border border-default p-4">
             <p class="text-sm text-muted">
-              {{ t('consumption.units') }}
+              {{ t('consumption.items') }}
             </p>
             <p class="mt-1 text-2xl font-semibold text-highlighted">
-              {{ fmt.number(report.totalQuantity) }}
+              {{ fmt.number(report.itemCount) }}
             </p>
           </div>
           <div class="rounded-lg border border-default p-4">

@@ -656,7 +656,7 @@
     "totalCost": "Materials used (cost)",
     "aboveAverage": "{pct} above the clinic average",
     "belowAverage": "{pct} below the clinic average",
-    "units": "Units used",
+    "items": "Items used",
     "requests": "Requests",
     "byMonth": "Cost by month",
     "byMonthDesc": "Issued minus returned, at cost",

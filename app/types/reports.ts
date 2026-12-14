@@ -66,7 +66,8 @@ export interface MyConsumption {
   range: DateRange
   /** Net of returns, at the cost recorded on each movement. */
   totalCost: Money
-  totalQuantity: number
+  /** Distinct items used (net of returns). Not a unit total, which would add syringes, boxes and bottles. */
+  itemCount: number
   /** Requests submitted in the range (any status). */
   requestCount: number
   /** Average cost per active dentist over the same range — context, not a target. */
