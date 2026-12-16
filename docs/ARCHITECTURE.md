@@ -80,8 +80,9 @@ Constants are in `app/utils/constants.ts`. The stock rules are in `app/mocks/rul
 
 ## Branding
 
-- Logos are in `public/brand/`: full logo, wordmark and icon, each with a white variant for dark
-  surfaces. PWA icons are generated from `public/brand/logo-icon.svg` at build time.
+- Logos are in `public/brand/`: full logo (tooth mark over the wordmark), wordmark, tooth mark and
+  icon, each with a white variant for dark surfaces. The icon draws the tooth heavier so it still
+  reads at favicon size. PWA icons are generated from `public/brand/logo-icon.svg` at build time.
 - Four brand palettes are in `app/assets/css/main.css`:
   - steel `#2C5F94`, the primary colour
   - lagoon `#35ADA8`, the accent
